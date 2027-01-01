@@ -59,20 +59,34 @@ func (c Chat) Peer(self string) string {
 	return self
 }
 
-// Chats lists the chats, the one with the newest message first.
-func (c *Client) Chats(ctx context.Context) ([]Chat, error) {
+// Chats lists the chats, the one with the newest message first. They come in pages of about ten; with max over 0 it stops when it
+// has that many, which can also bring a few more.
+func (c *Client) Chats(ctx context.Context, max int) ([]Chat, error) {
 	p, err := c.page(ctx)
 	if err != nil {
 		return nil, err
 	}
 	var all []Chat
 	for _, inbox := range []uint64{wire.InboxGroups, wire.InboxPeople} {
-		body := &pb.Body{ChatList: &pb.ChatListRequest{SortType: new(int32(0))}}
-		answer, err := c.call(ctx, "chats", "/v2/message/get_by_user_init", wire.ChatList, inbox, body, false)
-		if err != nil {
-			return nil, err
+		var found []Chat
+		r := &pb.ChatListRequest{Offset: new(uint64(0))}
+		for {
+			answer, err := c.call(ctx, "chats", "/v2/message/get_by_user_init", wire.ChatList, inbox, &pb.Body{ChatList: r}, false)
+			if err != nil {
+				return nil, err
+			}
+			list, before := answer.GetChatList(), len(found)
+			found = mergeChats(found, list, p.self.ID)
+			// A page with nothing new would never end.
+			if list.GetHasMore() == 0 || list.GetNextOffset() <= r.GetOffset() || len(found) == before || max > 0 && len(found) >= max {
+				break
+			}
+			r.Offset = new(list.GetNextOffset())
+			if err := sleep(ctx, c.pageGap); err != nil {
+				return nil, err
+			}
 		}
-		all = mergeChats(all, answer.GetChatList(), p.self.ID)
+		all = append(all, found...)
 	}
 	slices.SortStableFunc(all, func(a, b Chat) int { return b.lastTime().Compare(a.lastTime()) })
 	return all, nil

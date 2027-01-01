@@ -22,7 +22,7 @@ const (
 	KindVideo   Kind = "video" // somebody's own
 	KindVoice   Kind = "voice"
 	KindSticker Kind = "sticker" // also GIFs
-	KindPost    Kind = "post"    // something from TikTok that was shared
+	KindPost    Kind = "post"    // something from TikTok that was shared; with Text if it is a comment
 	KindNotice  Kind = "notice"  // a line of TikTok itself, such as one about a streak
 	KindUnknown Kind = "unknown" // Type says which
 )
@@ -101,6 +101,9 @@ type content struct {
 	URL            pictures `json:"url"`
 	Cover          pictures `json:"cover_url"`
 	Thumb          pictures `json:"content_thumb"`
+	PostID         text     `json:"aweme_id"`
+	Comment        string   `json:"comment"`
+	Author         string   `json:"author_name"`
 	CommandType    int      `json:"command_type"`
 	ConversationID string   `json:"conversation_id"`
 	MessageID      text     `json:"message_id"`
@@ -222,6 +225,9 @@ func messageFrom(b *pb.MessageBody, self string) *Message {
 		}
 		// TikTok finds the post without the name of its author.
 		m.Post.URL = "https://www.tiktok.com/@/" + part + "/" + m.Post.ID
+	case m.Type == 40 && c.PostID != "":
+		m.Kind, m.Text = KindPost, c.Author+": "+c.Comment
+		m.Post = &Post{ID: string(c.PostID), URL: "https://www.tiktok.com/@/video/" + string(c.PostID), CoverURL: c.Cover.first()}
 	case c.AweType != nil && (m.Type == 0 || m.Type == 700 || m.Type == 703), c.AweType == nil && m.Type == 7 && c.Text != "":
 		m.Kind, m.Text = KindText, c.Text
 	default:

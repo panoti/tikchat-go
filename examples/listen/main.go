@@ -29,7 +29,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	chats, err := client.Chats(ctx)
+	chats, err := client.Chats(ctx, 0)
 	if err != nil {
 		log.Fatal(err)
 	}

@@ -78,14 +78,18 @@ message ResponseBody {
 // ---- chats
 
 message ChatListRequest {
-  // 0 is the only value that is known to bring the full list.
-  optional int32 sort_type = 1;
+  // How many chats to skip: 0, then ChatList.next_offset.
+  optional uint64 offset = 1;
 }
 
 message ChatList {
   // The last messages. A chat can be here and not below.
   repeated MessageBody last_messages = 1;
   repeated Conversation conversations = 2;
+  // The time of the newest change. It is the same on every page.
+  optional uint64 newest = 3;
+  optional uint64 next_offset = 4;
+  optional uint64 has_more = 5;
 }
 
 message Conversation {
@@ -184,7 +188,7 @@ message MessageBody {
   // "sticker", "private_image", "private_video", ...
   optional string scene = 21;
   optional PrivateFile file = 24;
-  // History goes back by this one.
+  // A reply names it. It is not the cursor of the history, although it looks like one.
   optional uint64 cursor = 25;
 }
 
@@ -194,7 +198,7 @@ message HistoryRequest {
   optional uint64 short_id = 3;
   // 1 is backwards.
   optional uint64 direction = 4;
-  // 0 is the newest page.
+  // 0 is the newest page, then MessageList.next_cursor.
   optional uint64 cursor = 5;
   optional uint64 count = 6;
 }

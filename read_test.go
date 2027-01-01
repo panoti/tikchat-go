@@ -43,7 +43,7 @@ func TestChats(t *testing.T) {
 		}
 		answers(t, &pb.ResponseBody{ChatList: list})(w, r)
 	})
-	chats, err := f.client().Chats(t.Context())
+	chats, err := f.client().Chats(t.Context(), 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -72,6 +72,34 @@ func TestChats(t *testing.T) {
 	}
 	if f.to(listPath)[1].message(t).GetSequence() <= m.GetSequence() {
 		t.Error("the sequence does not count up")
+	}
+}
+
+func TestPagesOfChats(t *testing.T) {
+	f := newFake(t)
+	f.on(listPath, func(w http.ResponseWriter, r *http.Request) {
+		all := f.to(listPath)
+		m := all[len(all)-1].message(t)
+		list := &pb.ChatList{HasMore: new(uint64(1))}
+		if m.GetInbox() == 1 {
+			list.HasMore = nil
+		} else if at := m.GetBody().GetChatList().GetOffset(); at < 30 {
+			list.NextOffset = new(at + 10)
+			for i := range uint64(10) {
+				list.Conversations = append(list.Conversations, &pb.Conversation{Id: new(fmt.Sprintf("0:1:%d:999", 9990000+at+i))})
+			}
+		} else {
+			list.NextOffset = new(at + 10) // says there is more, and brings nothing
+		}
+		answers(t, &pb.ResponseBody{ChatList: list})(w, r)
+	})
+	for max, want := range map[int][2]int{0: {30, 5}, 10: {10, 2}, 15: {20, 3}} {
+		before := len(f.to(listPath))
+		chats, err := f.client().Chats(t.Context(), max)
+		if err != nil {
+			t.Fatal(err)
+		}
+		equal(t, fmt.Sprintf("max %d: chats and requests", max), [2]int{len(chats), len(f.to(listPath)) - before}, want)
 	}
 }
 
@@ -110,13 +138,18 @@ func TestMessages(t *testing.T) {
 		b    *pb.MessageBody
 		want string
 	}{
-		"text":                {body(999, `{"aweType":0,"text":"hello"}`), "text 0 hello"},
-		"text 700":            {body(999, `{"aweType":700,"text":"hello"}`), "text 700 hello"},
-		"reply":               {body(999, `{"aweType":703,"text":"hello"}`), "text 703 hello"},
-		"JSON in JSON":        {body(999, `"{\"aweType\":0,\"text\":\"hello\"}"`), "text 0 hello"},
-		"only text":           {body(999, `{"text":"hello"}`), "text 7 hello"},
-		"video post":          {body(999, `{"aweType":800,"itemId":"9991","content_title":"clip","cover_url":{"url_list":["https://s/c"]}}`), "post 800  | {ID:9991 URL:https://www.tiktok.com/@/video/9991 Title:clip CoverURL:https://s/c Photos:false}"},
-		"photo post":          {body(999, `{"aweType":810,"itemId":9991,"content_name":"song","content_thumb":{"url_list":["https://s/t"]}}`), "post 810  | {ID:9991 URL:https://www.tiktok.com/@/photo/9991 Title:song CoverURL:https://s/t Photos:true}"},
+		"text":         {body(999, `{"aweType":0,"text":"hello"}`), "text 0 hello"},
+		"text 700":     {body(999, `{"aweType":700,"text":"hello"}`), "text 700 hello"},
+		"reply":        {body(999, `{"aweType":703,"text":"hello"}`), "text 703 hello"},
+		"JSON in JSON": {body(999, `"{\"aweType\":0,\"text\":\"hello\"}"`), "text 0 hello"},
+		"only text":    {body(999, `{"text":"hello"}`), "text 7 hello"},
+		"video post":   {body(999, `{"aweType":800,"itemId":"9991","content_title":"clip","cover_url":{"url_list":["https://s/c"]}}`), "post 800  | {ID:9991 URL:https://www.tiktok.com/@/video/9991 Title:clip CoverURL:https://s/c Photos:false}"},
+		"photo post":   {body(999, `{"aweType":810,"itemId":9991,"content_name":"song","content_thumb":{"url_list":["https://s/t"]}}`), "post 810  | {ID:9991 URL:https://www.tiktok.com/@/photo/9991 Title:song CoverURL:https://s/t Photos:true}"},
+		"comment": {func() *pb.MessageBody {
+			b := body(999, `{"aweme_id":"9991","comment":"nice","author_name":"Ann","cover_url":{"url_list":["https://s/c"]}}`)
+			b.Type = new(uint64(40))
+			return b
+		}(), "post 40 Ann: nice | {ID:9991 URL:https://www.tiktok.com/@/video/9991 Title: CoverURL:https://s/c Photos:false}"},
 		"GIF":                 {body(999, `{"aweType":502,"display_name":"GIF","url":{"url_list":["https://s/g"]}}`), "sticker 502 GIF | {URL:https://s/g}"},
 		"GIF, no URL":         {body(999, `{"aweType":502,"display_name":"GIF"}`), "unknown 502 "},
 		"sticker":             {sticker, "sticker 7 [sticker] | {URL:https://s/1 Width:10 Height:20}"},
@@ -219,8 +252,13 @@ func TestHistory(t *testing.T) {
 		t.Errorf("messages: %+v", page.Messages)
 	}
 	// The recalled one counts: behind it the history goes on.
-	equal(t, "next", page.Next, uint64(1600000000000001))
-	h := f.only(historyPath).message(t)
+	equal(t, "next", page.Next, uint64(1700000000000001))
+	list.NextCursor = new(uint64(1690000000000000)) // TikTok's own word is better
+	if page, err := c.History(t.Context(), dm, 77); err != nil || page.Next != 1690000000000000 {
+		t.Errorf("next %d, error %v", page.Next, err)
+	}
+	list.NextCursor = nil
+	h := f.to(historyPath)[0].message(t)
 	equal(t, "request", h.GetBody().GetHistory().String(), (&pb.HistoryRequest{
 		ConversationId: new(people), Type: new(uint64(1)), ShortId: new(uint64(shortID)), Direction: new(uint64(1)), Cursor: new(uint64(77)), Count: new(uint64(20)),
 	}).String())
@@ -234,11 +272,11 @@ func TestHistory(t *testing.T) {
 			t.Errorf("%s: next %d, error %v", name, page.Next, err)
 		}
 	}
-	if m := f.to(historyPath)[1].message(t); m.GetInbox() != 1 || m.GetBody().GetHistory().GetType() != 2 {
+	if m := f.to(historyPath)[2].message(t); m.GetInbox() != 1 || m.GetBody().GetHistory().GetType() != 2 {
 		t.Error("a group was asked for as a chat with one person")
 	}
 	// The same cursor again would be an endless loop.
-	same := pageFrom(&pb.MessageList{HasMore: new(uint64(1)), Messages: []*pb.MessageBody{recalled}}, 1600000000000001, me)
+	same := pageFrom(&pb.MessageList{HasMore: new(uint64(1)), Messages: []*pb.MessageBody{recalled}}, 1700000000000001, me)
 	equal(t, "same cursor", same.Next, 0)
 }
 

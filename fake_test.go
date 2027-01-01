@@ -159,7 +159,7 @@ func (f *fake) client() *Client {
 	if err != nil {
 		f.t.Fatal(err)
 	}
-	c.pageRetry, c.sendGap, c.redial = time.Millisecond, time.Millisecond, time.Millisecond
+	c.pageRetry, c.pageGap, c.sendGap, c.redial = time.Millisecond, time.Millisecond, time.Millisecond, time.Millisecond
 	return c
 }
 

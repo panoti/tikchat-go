@@ -54,7 +54,7 @@ type Client struct {
 	lastSend time.Time
 
 	// Shorter in tests.
-	pageRetry, sendGap, redial time.Duration
+	pageRetry, pageGap, sendGap, redial time.Duration
 }
 
 // Login checks a session and makes a client for it. It is the only request it makes.
@@ -75,7 +75,7 @@ func newClient(session Session, opts Options) (*Client, error) {
 	}
 	c := &Client{
 		opts: opts, log: opts.Logger, headers: session.Headers,
-		pageRetry: 600 * time.Millisecond, sendGap: time.Second, redial: 5 * time.Second,
+		pageRetry: 600 * time.Millisecond, pageGap: 300 * time.Millisecond, sendGap: time.Second, redial: 5 * time.Second,
 	}
 	if c.log == nil {
 		c.log = slog.New(slog.DiscardHandler)

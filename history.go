@@ -37,7 +37,7 @@ func pageFrom(list *pb.MessageList, cursor uint64, self string) Page {
 	var page Page
 	var oldest uint64
 	for _, b := range list.GetMessages() {
-		if at := b.GetCursor(); at != 0 && (oldest == 0 || at < oldest) {
+		if at := b.GetIndex(); at != 0 && (oldest == 0 || at < oldest) {
 			oldest = at
 		}
 		if m := messageFrom(b, self); m != nil {
@@ -45,9 +45,10 @@ func pageFrom(list *pb.MessageList, cursor uint64, self string) Page {
 		}
 	}
 	slices.SortStableFunc(page.Messages, func(a, b Message) int { return cmp.Compare(a.Index, b.Index) })
+	next := cmp.Or(list.GetNextCursor(), oldest)
 	// The same cursor again would never end.
-	if oldest != 0 && oldest != cursor && (list.HasMore == nil || list.GetHasMore() != 0) {
-		page.Next = oldest
+	if oldest != 0 && next != cursor && (list.HasMore == nil || list.GetHasMore() != 0) {
+		page.Next = next
 	}
 	return page
 }

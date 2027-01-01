@@ -11,7 +11,8 @@ the messages page of tiktok.com.
 > Don't use it for mass messages, advertising or messages to strangers.
 
 > [!NOTE]
-> **Early version, the API can still change.** So far it is only tested against a pretend TikTok, not against the real one.
+> **Early version, the API can still change.** Tried with the real TikTok (January 2027): login, chats, history, profiles and the
+> live connection. Sending and everything else is so far only tested against a pretend TikTok.
 
 ## Installation
 
@@ -64,7 +65,7 @@ err := client.Listen(ctx, func(event tikchat.Event) {
 ### Read chats and old messages
 
 ```go
-chats, err := client.Chats(ctx) // newest first
+chats, err := client.Chats(ctx, 30) // about 30, newest first; 0 for all
 page, err := client.History(ctx, chats[0], 0)
 older, err := client.History(ctx, chats[0], page.Next) // as long as Next is not 0
 users, err := client.Users(ctx, chats[0].Members...)

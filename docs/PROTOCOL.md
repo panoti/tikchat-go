@@ -4,7 +4,7 @@ What the website does, as far as it is known. Nobody outside TikTok has a descri
 
 - **copied**: [matrix-tiktok](https://github.com/httpjamesm/matrix-tiktok) does the same, and people use it.
 - **noted**: described by others, but we have not seen it work.
-- **tried**: we saw it work with this library. *(Nothing yet.)*
+- **tried**: we saw it work with this library, in January 2027.
 
 The messages are in [`proto/tiktok/im/v1/im.proto`](../proto/tiktok/im/v1/im.proto). After a change there, run `./generate.sh`.
 
@@ -24,8 +24,8 @@ Every call is a POST with a `Request`, and the answer is a `Response`. `type` is
 
 | Call | Path | Type | How sure |
 |---|---|---|---|
-| Chats | `/v2/message/get_by_user_init` | 203 | copied |
-| History | `/v1/message/get_by_conversation` | 301 | copied |
+| Chats | `/v2/message/get_by_user_init` | 203 | tried |
+| History | `/v1/message/get_by_conversation` | 301 | tried |
 | Send | `/v1/message/send` | 100 | copied |
 | React | `/v1/message/set_property` | 705 | copied |
 | Typing | `/v1/client/input_status` | 411 | copied |
@@ -37,6 +37,10 @@ Every call is a POST with a `Request`, and the answer is a `Response`. `type` is
 | Open a chat | `/v2/conversation/create` | 609 | noted |
 
 - There are two lists of chats: people (`inbox` 0) and groups (1). Requests from strangers would be a third (3), which is not read.
+- The list of chats comes in pages of about ten. The request says how many to skip, and the answer where the next page starts
+  (`next_offset`).
+- The history goes back with `next_cursor` of the answer, which is the `index` of its last message. Field 25 of a message looks like a
+  cursor too, but going on from there skips messages.
 - A chat has an ID (`0:1:<person>:<person>`, or a number for groups) and a *short ID*. All calls want both.
 - Send and React need a proof: a token after [RFC 9449](https://www.rfc-editor.org/rfc/rfc9449), signed with a key that is made for
   this one request. The key needs to be known to nobody.
@@ -48,11 +52,12 @@ Every call is a POST with a `Request`, and the answer is a `Response`. `type` is
 
 | Number | Kind | How sure |
 |---|---|---|
-| 0, 700, 703 | Text; 703 is a reply | copied |
+| 0, 700, 703 | Text; 703 is a reply | tried |
+| 40 | Shared comment | tried |
 | 502 | GIF | copied |
 | 800, 810 | Shared video, shared photo post | copied |
 | 1802, 1803 | Own photo, own video (`scene` is `private_image`, `private_video`) | copied |
-| 1805 | Sticker | copied |
+| 1805 | Sticker | tried |
 | 1813 | Voice | noted |
 | 100000 and more | Something about the group | noted |
 | `type` 50000 and more | For the program, not for people | copied |

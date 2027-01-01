@@ -581,8 +581,8 @@ func (x *ResponseBody) GetUploadConfig() *UploadConfigs {
 
 type ChatListRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// 0 is the only value that is known to bring the full list.
-	SortType      *int32 `protobuf:"varint,1,opt,name=sort_type,json=sortType" json:"sort_type,omitempty"`
+	// How many chats to skip: 0, then ChatList.next_offset.
+	Offset        *uint64 `protobuf:"varint,1,opt,name=offset" json:"offset,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -617,9 +617,9 @@ func (*ChatListRequest) Descriptor() ([]byte, []int) {
 	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{6}
 }
 
-func (x *ChatListRequest) GetSortType() int32 {
-	if x != nil && x.SortType != nil {
-		return *x.SortType
+func (x *ChatListRequest) GetOffset() uint64 {
+	if x != nil && x.Offset != nil {
+		return *x.Offset
 	}
 	return 0
 }
@@ -629,6 +629,10 @@ type ChatList struct {
 	// The last messages. A chat can be here and not below.
 	LastMessages  []*MessageBody  `protobuf:"bytes,1,rep,name=last_messages,json=lastMessages" json:"last_messages,omitempty"`
 	Conversations []*Conversation `protobuf:"bytes,2,rep,name=conversations" json:"conversations,omitempty"`
+	// The time of the newest change. It is the same on every page.
+	Newest        *uint64 `protobuf:"varint,3,opt,name=newest" json:"newest,omitempty"`
+	NextOffset    *uint64 `protobuf:"varint,4,opt,name=next_offset,json=nextOffset" json:"next_offset,omitempty"`
+	HasMore       *uint64 `protobuf:"varint,5,opt,name=has_more,json=hasMore" json:"has_more,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -675,6 +679,27 @@ func (x *ChatList) GetConversations() []*Conversation {
 		return x.Conversations
 	}
 	return nil
+}
+
+func (x *ChatList) GetNewest() uint64 {
+	if x != nil && x.Newest != nil {
+		return *x.Newest
+	}
+	return 0
+}
+
+func (x *ChatList) GetNextOffset() uint64 {
+	if x != nil && x.NextOffset != nil {
+		return *x.NextOffset
+	}
+	return 0
+}
+
+func (x *ChatList) GetHasMore() uint64 {
+	if x != nil && x.HasMore != nil {
+		return *x.HasMore
+	}
+	return 0
 }
 
 type Conversation struct {
@@ -1349,7 +1374,7 @@ type MessageBody struct {
 	// "sticker", "private_image", "private_video", ...
 	Scene *string      `protobuf:"bytes,21,opt,name=scene" json:"scene,omitempty"`
 	File  *PrivateFile `protobuf:"bytes,24,opt,name=file" json:"file,omitempty"`
-	// History goes back by this one.
+	// A reply names it. It is not the cursor of the history, although it looks like one.
 	Cursor        *uint64 `protobuf:"varint,25,opt,name=cursor" json:"cursor,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1511,7 +1536,7 @@ type HistoryRequest struct {
 	ShortId        *uint64                `protobuf:"varint,3,opt,name=short_id,json=shortId" json:"short_id,omitempty"`
 	// 1 is backwards.
 	Direction *uint64 `protobuf:"varint,4,opt,name=direction" json:"direction,omitempty"`
-	// 0 is the newest page.
+	// 0 is the newest page, then MessageList.next_cursor.
 	Cursor        *uint64 `protobuf:"varint,5,opt,name=cursor" json:"cursor,omitempty"`
 	Count         *uint64 `protobuf:"varint,6,opt,name=count" json:"count,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -4264,12 +4289,16 @@ const file_tiktok_im_v1_im_proto_rawDesc = "" +
 	"createChat\x129\n" +
 	"\bproperty\x18\xc1\x05 \x01(\v2\x1c.tiktok.im.v1.PropertyNoticeR\bproperty\x129\n" +
 	"\bsettings\x18\x99\a \x01(\v2\x1c.tiktok.im.v1.SettingsResultR\bsettings\x12A\n" +
-	"\rupload_config\x18\x8b\x10 \x01(\v2\x1b.tiktok.im.v1.UploadConfigsR\fuploadConfig\".\n" +
-	"\x0fChatListRequest\x12\x1b\n" +
-	"\tsort_type\x18\x01 \x01(\x05R\bsortType\"\x8c\x01\n" +
+	"\rupload_config\x18\x8b\x10 \x01(\v2\x1b.tiktok.im.v1.UploadConfigsR\fuploadConfig\")\n" +
+	"\x0fChatListRequest\x12\x16\n" +
+	"\x06offset\x18\x01 \x01(\x04R\x06offset\"\xe0\x01\n" +
 	"\bChatList\x12>\n" +
 	"\rlast_messages\x18\x01 \x03(\v2\x19.tiktok.im.v1.MessageBodyR\flastMessages\x12@\n" +
-	"\rconversations\x18\x02 \x03(\v2\x1a.tiktok.im.v1.ConversationR\rconversations\"\x93\x02\n" +
+	"\rconversations\x18\x02 \x03(\v2\x1a.tiktok.im.v1.ConversationR\rconversations\x12\x16\n" +
+	"\x06newest\x18\x03 \x01(\x04R\x06newest\x12\x1f\n" +
+	"\vnext_offset\x18\x04 \x01(\x04R\n" +
+	"nextOffset\x12\x19\n" +
+	"\bhas_more\x18\x05 \x01(\x04R\ahasMore\"\x93\x02\n" +
 	"\fConversation\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x19\n" +
 	"\bshort_id\x18\x02 \x01(\x04R\ashortId\x12\x12\n" +

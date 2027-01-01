@@ -74,7 +74,7 @@ func TestReading(t *testing.T) {
 	ctx := t.Context()
 	self, err := client.Self(ctx)
 	stop(t, err)
-	chats, err := client.Chats(ctx)
+	chats, err := client.Chats(ctx, 0)
 	stop(t, err)
 	counts := map[string]int{}
 	for _, c := range chats {
@@ -106,7 +106,7 @@ func TestReading(t *testing.T) {
 				if m.ID == "" || m.SenderID == "" || m.ChatID != chat.ID || m.Time.Year() < 2016 || m.Time.After(time.Now().Add(time.Hour)) {
 					t.Errorf("a %s without an ID, a sender or a good time", m.Kind)
 				}
-				if i > 0 && m.Time.Before(page.Messages[i-1].Time) {
+				if i > 0 && m.Index <= page.Messages[i-1].Index {
 					t.Error("messages are not in order")
 				}
 			}
@@ -157,7 +157,7 @@ func TestListening(t *testing.T) {
 		t.Log("TIKCHAT_CHAT is not set, so nothing is sent")
 		return
 	}
-	chats, err := client.Chats(ctx)
+	chats, err := client.Chats(ctx, 0)
 	stop(t, err)
 	for _, chat := range chats {
 		if chat.ID != id {
