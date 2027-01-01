@@ -26,7 +26,7 @@ Every call is a POST with a `Request`, and the answer is a `Response`. `type` is
 |---|---|---|---|
 | Chats | `/v2/message/get_by_user_init` | 203 | tried |
 | History | `/v1/message/get_by_conversation` | 301 | tried |
-| Send | `/v1/message/send` | 100 | copied |
+| Send | `/v1/message/send` | 100 | text tried; replies, photos and videos copied |
 | React | `/v1/message/set_property` | 705 | copied |
 | Typing | `/v1/client/input_status` | 411 | copied |
 | Mark as seen | `/v3/conversation/mark_read` | 604 | copied |

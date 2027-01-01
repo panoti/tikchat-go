@@ -11,8 +11,8 @@ the messages page of tiktok.com.
 > Don't use it for mass messages, advertising or messages to strangers.
 
 > [!NOTE]
-> **Early version, the API can still change.** Tried with the real TikTok (January 2027): login, chats, history, profiles and the
-> live connection. Sending and everything else is so far only tested against a pretend TikTok.
+> **Early version, the API can still change.** Tried with the real TikTok (January 2027): login, chats, history, profiles, the
+> live connection and sending text. Everything else is so far only tested against a pretend TikTok.
 
 ## Installation
 
