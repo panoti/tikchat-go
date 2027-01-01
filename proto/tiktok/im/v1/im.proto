@@ -1,0 +1,486 @@
+syntax = "proto2";
+
+package tiktok.im.v1;
+
+option go_package = "github.com/panoti/tikchat-go/internal/pb";
+
+// The messages of TikTok's chat on the web, as far as they are known. They come from
+// https://github.com/httpjamesm/matrix-tiktok (MIT), put together where several calls share one shape.
+//
+// Nobody outside TikTok has the real definition. A field we only saw is called unknown_<number>.
+
+message KV {
+  optional string key = 1;
+  optional string value = 2;
+}
+
+// Tag is a KV whose value can also be a message of its own.
+message Tag {
+  optional string key = 1;
+  optional bytes value = 2;
+}
+
+// Request is around everything we send. type is also the number of the field in Body that is set.
+message Request {
+  optional uint64 type = 1;
+  // Counts up; the answer has the same number.
+  optional uint64 sequence = 2;
+  optional string client_version = 3;
+  optional string token = 4;
+  // 3 is the website.
+  optional uint64 platform = 5;
+  // 0 chats with one person, 1 groups, 3 requests from strangers.
+  optional uint64 inbox = 6;
+  optional string build = 7;
+  optional Body body = 8;
+  optional string device_id = 9;
+  optional string client = 11;
+  repeated KV metadata = 15;
+  optional uint64 final_flag = 18;
+}
+
+message Body {
+  optional SendRequest send = 100;
+  optional ChatListRequest chat_list = 203;
+  optional HistoryRequest history = 301;
+  optional TypingRequest typing = 411;
+  optional MarkReadRequest mark_read = 604;
+  optional CreateChatRequest create_chat = 609;
+  optional MessageTarget hide = 701;
+  optional MessageTarget recall = 702;
+  optional ReactionRequest reaction = 705;
+  optional SettingsRequest settings = 921;
+  optional string upload_config = 2059;
+}
+
+// Response is around every answer, and inside every frame of the live connection.
+message Response {
+  optional uint64 type = 1;
+  optional uint64 sequence = 2;
+  optional uint64 status = 3;
+  optional string message = 4;
+  optional ResponseBody body = 6;
+}
+
+message ResponseBody {
+  optional SendResult send = 100;
+  optional ChatList chat_list = 203;
+  optional MessageList history = 301;
+  optional NewMessage new_message = 500;
+  optional SeenNotice seen = 501;
+  optional TypingNotice typing = 510;
+  optional CreateChatResult create_chat = 609;
+  optional PropertyNotice property = 705;
+  optional SettingsResult settings = 921;
+  optional UploadConfigs upload_config = 2059;
+}
+
+// ---- chats
+
+message ChatListRequest {
+  // 0 is the only value that is known to bring the full list.
+  optional int32 sort_type = 1;
+}
+
+message ChatList {
+  // The last messages. A chat can be here and not below.
+  repeated MessageBody last_messages = 1;
+  repeated Conversation conversations = 2;
+}
+
+message Conversation {
+  optional string id = 1;
+  optional uint64 short_id = 2;
+  // 1 one person, 2 group.
+  optional uint64 type = 3;
+  optional Members members = 6;
+  optional uint64 member_count = 7;
+  // Counts all messages for the owner; minus Settings.read_badge it is the number of unread ones.
+  optional uint64 badge = 11;
+  optional Core core = 50;
+  optional Settings settings = 51;
+}
+
+message Members {
+  repeated Member entries = 1;
+}
+
+message Member {
+  optional uint64 user_id = 1;
+  optional uint64 role = 3;
+  optional string nickname = 4;
+}
+
+message Core {
+  optional uint64 short_id = 2;
+  optional uint64 type = 3;
+  optional string name = 5;
+  optional string description = 6;
+  optional string avatar_url = 7;
+  // 3 is a request from a stranger.
+  optional uint64 request_state = 8;
+  repeated KV attributes = 11;
+}
+
+// Settings are the owner's own for a chat.
+message Settings {
+  optional string conversation_id = 1;
+  optional uint64 short_id = 2;
+  optional uint64 type = 3;
+  optional uint64 muted = 6;
+  // 0, or a time.
+  optional uint64 pinned = 7;
+  optional uint64 request_state = 8;
+  repeated KV attributes = 9;
+  optional uint64 read_badge = 17;
+}
+
+message SettingsRequest {
+  optional string conversation_id = 1;
+  optional uint64 short_id = 2;
+  optional uint64 type = 3;
+  optional uint64 pinned = 4;
+  optional uint64 muted = 5;
+}
+
+message SettingsResult {
+  optional Settings settings = 1;
+}
+
+message CreateChatRequest {
+  optional uint64 type = 1;
+  repeated uint64 user_ids = 2;
+  optional string client_id = 4;
+}
+
+message CreateChatResult {
+  optional Conversation conversation = 1;
+  optional uint64 check_code = 2;
+  optional bytes check_message = 3;
+  optional uint64 status = 5;
+}
+
+// ---- messages
+
+message MessageBody {
+  optional string conversation_id = 1;
+  optional uint64 conversation_type = 2;
+  optional uint64 server_id = 3;
+  // The place in the chat: a time in microseconds.
+  optional uint64 index = 4;
+  optional uint64 conversation_short_id = 5;
+  // 50000 and more are notices for the program, not for people.
+  optional uint64 type = 6;
+  optional uint64 sender = 7;
+  // JSON.
+  optional bytes content = 8;
+  repeated Tag tags = 9;
+  // Milliseconds.
+  optional uint64 created_at = 10;
+  optional string sender_sec_uid = 14;
+  repeated Reaction reactions = 15;
+  optional Reference reference = 18;
+  optional Card card = 20;
+  // "sticker", "private_image", "private_video", ...
+  optional string scene = 21;
+  optional PrivateFile file = 24;
+  // History goes back by this one.
+  optional uint64 cursor = 25;
+}
+
+message HistoryRequest {
+  optional string conversation_id = 1;
+  optional uint64 type = 2;
+  optional uint64 short_id = 3;
+  // 1 is backwards.
+  optional uint64 direction = 4;
+  // 0 is the newest page.
+  optional uint64 cursor = 5;
+  optional uint64 count = 6;
+}
+
+message MessageList {
+  repeated MessageBody messages = 1;
+  optional uint64 next_cursor = 2;
+  optional uint64 has_more = 3;
+}
+
+message Reaction {
+  // "e:" and the emoji, and once more with its name.
+  optional string key = 1;
+  optional ReactionUsers users = 2;
+}
+
+message ReactionUsers {
+  repeated ReactionUser entries = 1;
+}
+
+message ReactionUser {
+  optional uint64 user_id = 1;
+  optional string user_id_text = 4;
+}
+
+// Reference is the message a reply answers.
+message Reference {
+  optional uint64 server_id = 1;
+  // JSON with the quoted message.
+  optional bytes quoted = 2;
+  optional uint64 type = 3;
+  optional uint64 sender = 7;
+}
+
+message Text {
+  optional string text = 1;
+}
+
+message Size {
+  optional uint64 width = 1;
+  optional uint64 height = 2;
+}
+
+message Card {
+  optional Sticker sticker = 7;
+  optional Voice voice = 14;
+}
+
+message Sticker {
+  optional StickerPicture picture = 1;
+  optional StickerTexts texts = 2;
+}
+
+message StickerPicture {
+  optional string path = 1;
+  optional string url = 2;
+  optional Size size = 5;
+}
+
+message StickerTexts {
+  optional Text first = 1;
+  optional Text sent = 2;
+  optional Text short = 3;
+}
+
+message Voice {
+  optional bytes waveform = 1;
+}
+
+// PrivateFile is a photo or video somebody made, or a voice message.
+message PrivateFile {
+  // The path of a photo, or the ID of a video or a voice message.
+  optional string id = 1;
+  optional uint64 unknown_2 = 2;
+  // AES-256-GCM, in hex. Empty for videos.
+  optional string key = 3;
+  repeated FileVersion versions = 20;
+}
+
+message FileVersion {
+  // "full" and "view" for photos, "play" and "cover" for videos. Sometimes inside another message.
+  optional bytes label = 1;
+  repeated string urls = 2;
+  optional uint64 width = 20;
+  optional uint64 height = 21;
+  optional uint64 duration_ms = 22;
+}
+
+// ---- sending
+
+message SendRequest {
+  optional string conversation_id = 1;
+  optional uint64 type = 2;
+  optional uint64 short_id = 3;
+  optional bytes content = 4;
+  repeated Tag tags = 5;
+  // 7 text, 1802 photo, 1803 video.
+  optional uint64 message_type = 6;
+  optional string ticket = 7;
+  optional string client_id = 8;
+  optional SendReference reference = 11;
+  optional SendCard card = 13;
+  optional string scene = 14;
+  optional SendFile file = 17;
+}
+
+message SendReference {
+  optional uint64 server_id = 1;
+  optional bytes quoted = 2;
+  optional uint64 root_server_id = 3;
+  optional uint64 cursor = 4;
+}
+
+message SendCard {
+  optional SendPhoto photo = 4;
+  optional SendVideo video = 5;
+}
+
+message SendPhoto {
+  repeated SendPhotoPicture pictures = 1;
+  optional StickerTexts texts = 3;
+  optional SendPhotoExtra extra = 200;
+}
+
+message SendPhotoPicture {
+  optional string path = 1;
+  optional Size size = 5;
+  optional string key = 6;
+  optional uint64 unknown_7 = 7;
+}
+
+message SendPhotoExtra {
+  repeated SendPhotoExtraEntry entries = 1;
+}
+
+message SendPhotoExtraEntry {
+  optional string path = 1;
+  repeated KV properties = 2;
+}
+
+message SendVideo {
+  optional SendVideoFile file = 1;
+  optional SendVideoExtra extra = 200;
+}
+
+message SendVideoFile {
+  optional string id = 1;
+  optional uint64 unknown_2 = 2;
+  optional VideoPoster poster = 3;
+  optional Size size = 6;
+}
+
+message VideoPoster {
+  optional string path = 1;
+}
+
+message SendVideoExtra {
+  repeated SendVideoExtraEntry entries = 1;
+}
+
+message SendVideoExtraEntry {
+  optional VideoPoster video = 1;
+}
+
+message SendFile {
+  // 1 photo, 2 video.
+  optional uint64 kind = 1;
+  optional string id = 2;
+  optional string key = 3;
+  optional FileInfo info = 10;
+}
+
+message FileInfo {
+  optional uint64 width = 1;
+  optional uint64 height = 2;
+  optional uint64 duration_ms = 3;
+  optional uint64 size = 4;
+  optional string name = 5;
+  optional string codec = 6;
+}
+
+message SendResult {
+  optional uint64 server_id = 1;
+  optional uint64 status = 3;
+  optional string client_id = 4;
+  optional uint64 check_code = 5;
+  // Text, or JSON with status_code and status_msg.
+  optional bytes check_message = 6;
+}
+
+// ---- the rest
+
+message TypingRequest {
+  optional string conversation_id = 1;
+  optional uint64 status = 2;
+  optional uint64 short_id = 3;
+  optional uint64 unknown_4 = 4;
+}
+
+message MarkReadRequest {
+  optional string conversation_id = 1;
+  optional uint64 short_id = 2;
+  optional uint64 type = 3;
+  // MessageBody.index of the newest message that was seen.
+  optional uint64 index = 4;
+  optional uint64 unread = 5;
+  optional uint64 total_unread = 6;
+}
+
+message MessageTarget {
+  optional string conversation_id = 1;
+  optional uint64 short_id = 2;
+  optional uint64 type = 3;
+  optional uint64 server_id = 4;
+}
+
+message ReactionRequest {
+  optional ReactionChange change = 1;
+  optional string ticket = 2;
+}
+
+message ReactionChange {
+  optional string conversation_id = 1;
+  optional uint64 type = 2;
+  optional uint64 short_id = 3;
+  optional uint64 server_id = 4;
+  optional string client_id = 5;
+  repeated ReactionEdit edits = 6;
+}
+
+message ReactionEdit {
+  // 0 add, 1 take back.
+  optional uint64 operation = 1;
+  optional string key = 2;
+  optional string user_id = 4;
+}
+
+message UploadConfigs {
+  repeated UploadConfig entries = 1;
+}
+
+// UploadConfig is a short-lived permission to upload one kind of file.
+message UploadConfig {
+  // 1 photos, 2 videos.
+  optional uint64 kind = 1;
+  optional string service_id = 2;
+  optional string host = 3;
+  optional uint64 expires_at_ms = 4;
+  optional string access_key_id = 6;
+  optional string security_token = 7;
+  optional string secret_access_key = 8;
+}
+
+// ---- live connection
+
+// Frame is one binary message of the live connection.
+message Frame {
+  optional uint64 sequence = 1;
+  // "__lz4" if the payload is compressed.
+  optional bytes encoding = 6;
+  // A Response.
+  optional bytes payload = 8;
+}
+
+message NewMessage {
+  optional string conversation_id = 2;
+  optional MessageBody message = 5;
+}
+
+message SeenNotice {
+  optional string conversation_id = 1;
+  optional uint64 type = 2;
+  // MessageBody.index.
+  optional uint64 index = 3;
+  optional uint64 user_id = 5;
+  optional uint64 server_id = 6;
+}
+
+message TypingNotice {
+  optional uint64 sender = 1;
+  optional string conversation_id = 2;
+  optional uint64 short_id = 3;
+  optional uint64 created_at = 10;
+}
+
+message PropertyNotice {
+  optional string conversation_id = 1;
+  repeated Tag tags = 6;
+}

@@ -1,0 +1,7 @@
+# Sessions, and the cURL text they are made from, give access to an account.
+session*.json
+*.session.json
+curl*.txt
+*.har
+.env
+/coverage.out

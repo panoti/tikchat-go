@@ -1,0 +1,53 @@
+package tikchat
+
+import (
+	"cmp"
+	"context"
+	"slices"
+
+	"github.com/panoti/tikchat-go/internal/pb"
+	"github.com/panoti/tikchat-go/internal/wire"
+)
+
+// Page is a part of a chat's history.
+type Page struct {
+	// Messages, the oldest first.
+	Messages []Message
+	// Next is the cursor of the page before this one, 0 if there is none.
+	Next uint64
+}
+
+// History reads up to 20 messages of a chat. Cursor 0 is the newest page; go on with Next.
+func (c *Client) History(ctx context.Context, chat Chat, cursor uint64) (Page, error) {
+	p, err := c.page(ctx)
+	if err != nil {
+		return Page{}, err
+	}
+	answer, err := c.call(ctx, "history", "/v1/message/get_by_conversation", wire.History, chat.inbox(), &pb.Body{History: &pb.HistoryRequest{
+		ConversationId: &chat.ID, Type: new(chat.kind()), ShortId: &chat.ShortID,
+		Direction: new(uint64(1)), Cursor: &cursor, Count: new(uint64(20)),
+	}}, false)
+	if err != nil {
+		return Page{}, err
+	}
+	return pageFrom(answer.GetHistory(), cursor, p.self.ID), nil
+}
+
+func pageFrom(list *pb.MessageList, cursor uint64, self string) Page {
+	var page Page
+	var oldest uint64
+	for _, b := range list.GetMessages() {
+		if at := b.GetCursor(); at != 0 && (oldest == 0 || at < oldest) {
+			oldest = at
+		}
+		if m := messageFrom(b, self); m != nil {
+			page.Messages = append(page.Messages, *m)
+		}
+	}
+	slices.SortStableFunc(page.Messages, func(a, b Message) int { return cmp.Compare(a.Index, b.Index) })
+	// The same cursor again would never end.
+	if oldest != 0 && oldest != cursor && (list.HasMore == nil || list.GetHasMore() != 0) {
+		page.Next = oldest
+	}
+	return page
+}
