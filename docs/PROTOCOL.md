@@ -57,9 +57,9 @@ Every call is a POST with a `Request`, and the answer is a `Response`. `type` is
 | 502 | GIF | copied |
 | 800, 810 | Shared video, shared photo post | copied |
 | 1802 | Own photo (`scene` is `private_image`) | tried |
-| 1803 | Own video (`scene` is `private_video`) | copied |
+| 1803 | Own video (`scene` is `private_video`) | tried |
 | 1805 | Sticker | tried |
-| 1813 | Voice | noted |
+| 1813 | Voice: an ID and how loud it is over time, no address | tried |
 | 100000 and more | Something about the group | noted |
 | `type` 50000 and more | For the program, not for people | copied |
 
@@ -68,6 +68,10 @@ by `command_type` in the JSON. Each reaction comes twice, as an emoji and as its
 
 Photos are encrypted with AES-256-GCM. The key is in the message; the file is nonce (12 bytes), then the data with its tag.
 Over the live connection a photo comes without its addresses; the history has them (tried).
+A video is not encrypted (tried).
+
+A voice message has no address at all. The website shows "this type of message is not supported" for it, and its own call that turns
+an ID into addresses (`/v1/media/get_urls`, 2004) was refused for one with code 200001 (tried).
 
 ## Live connection
 

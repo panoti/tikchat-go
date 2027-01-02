@@ -265,7 +265,13 @@ message StickerTexts {
 }
 
 message Voice {
-  optional bytes waveform = 1;
+  optional Waveform waveform = 1;
+}
+
+message Waveform {
+  repeated float levels = 1;
+  // Of the levels, not of the sound.
+  optional float sample_rate = 2;
 }
 
 // PrivateFile is a photo or video somebody made, or a voice message.

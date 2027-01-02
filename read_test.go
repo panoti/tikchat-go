@@ -132,7 +132,10 @@ func TestMessages(t *testing.T) {
 	}}
 	voice := body(999, `{"aweType":1813}`)
 	voice.File = &pb.PrivateFile{Id: new("v1"), Versions: []*pb.FileVersion{version("", "https://s/voice", 3500)}}
-	voice.Card = &pb.Card{Voice: &pb.Voice{Waveform: []byte("wave")}}
+	voice.Card = &pb.Card{Voice: &pb.Voice{Waveform: &pb.Waveform{Levels: []float32{0.5, 1}}}}
+	spoken := body(999, `{"aweType":1813}`)
+	spoken.File = &pb.PrivateFile{Id: new("v1")}
+	spoken.Card = &pb.Card{Voice: &pb.Voice{Waveform: &pb.Waveform{Levels: []float32{0.5, 1}, SampleRate: new(float32(5))}}}
 
 	for name, test := range map[string]struct {
 		b    *pb.MessageBody
@@ -153,7 +156,8 @@ func TestMessages(t *testing.T) {
 		"GIF":                 {body(999, `{"aweType":502,"display_name":"GIF","url":{"url_list":["https://s/g"]}}`), "sticker 502 GIF | {URL:https://s/g}"},
 		"GIF, no URL":         {body(999, `{"aweType":502,"display_name":"GIF"}`), "unknown 502 "},
 		"sticker":             {sticker, "sticker 7 [sticker] | {URL:https://s/1 Width:10 Height:20}"},
-		"voice":               {voice, "voice 1813  | {ID:v1 URL:https://s/voice Width:576 Height:1024 Duration:3.5s Waveform:wave}"},
+		"voice":               {spoken, "voice 1813  | {ID:v1 Duration:400ms Waveform:[0.5 1]}"},
+		"voice, with a file":  {voice, "voice 1813  | {ID:v1 URL:https://s/voice Width:576 Height:1024 Duration:3.5s Waveform:[0.5 1]}"},
 		"notice":              {body(999, `{"tips":"{{a}} and {{b}} have a streak","template":[{"key":"a","name":"Ann"},{"key":"b","name":"Bo"}]}`), "notice 7 Ann and Bo have a streak"},
 		"placeholder":         {body(999, `{"hack":"1"}`), "unknown 7 "},
 		"new kind":            {body(999, `{"aweType":4242,"text":"look"}`), "unknown 4242 look"},
@@ -210,7 +214,9 @@ func show(f File) string {
 	add("Width", f.Width)
 	add("Height", f.Height)
 	add("Duration", f.Duration)
-	add("Waveform", string(f.Waveform))
+	if f.Waveform != nil {
+		add("Waveform", fmt.Sprint(f.Waveform))
+	}
 	return "{" + strings.Join(parts, " ") + "}"
 }
 

@@ -57,15 +57,15 @@ type Message struct {
 type File struct {
 	ID string
 	// URL is empty if TikTok sent no address. That is so for a photo that came over the live connection: read the newest page of
-	// [Client.History], which has the message with its address.
+	// [Client.History], which has the message with its address. A voice message never has one: TikTok plays them only in its app.
 	URL        string
 	PreviewURL string
 	// Key decrypts a photo.
 	Key           string
 	Width, Height int
 	Duration      time.Duration
-	// Waveform of a voice message, as TikTok sends it.
-	Waveform []byte
+	// Waveform of a voice message: how loud it is, from the start to the end.
+	Waveform []float32
 }
 
 // Post is a shared video or photo post.
@@ -198,7 +198,11 @@ func messageFrom(b *pb.MessageBody, self string) *Message {
 	case m.Type == 1813:
 		m.Kind = KindVoice
 		m.File = fileFrom(file, "", "")
-		m.File.Waveform = b.GetCard().GetVoice().GetWaveform()
+		sound := b.GetCard().GetVoice().GetWaveform()
+		m.File.Waveform = sound.GetLevels()
+		if rate := sound.GetSampleRate(); m.File.Duration == 0 && rate > 0 {
+			m.File.Duration = time.Duration(float64(len(m.File.Waveform)) / float64(rate) * float64(time.Second))
+		}
 	case scene == "private_video" || m.Type == 1803:
 		m.Kind = KindVideo
 		m.File = fileFrom(file, "play", "cover")
