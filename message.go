@@ -56,7 +56,8 @@ type Message struct {
 // File is a photo, video, voice message or sticker. Get it with [Client.Download] soon: the addresses expire.
 type File struct {
 	ID string
-	// URL can be empty if TikTok sent no address.
+	// URL is empty if TikTok sent no address. That is so for a photo that came over the live connection: read the newest page of
+	// [Client.History], which has the message with its address.
 	URL        string
 	PreviewURL string
 	// Key decrypts a photo.

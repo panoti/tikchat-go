@@ -56,7 +56,8 @@ Every call is a POST with a `Request`, and the answer is a `Response`. `type` is
 | 40 | Shared comment | tried |
 | 502 | GIF | copied |
 | 800, 810 | Shared video, shared photo post | copied |
-| 1802, 1803 | Own photo, own video (`scene` is `private_image`, `private_video`) | copied |
+| 1802 | Own photo (`scene` is `private_image`) | tried |
+| 1803 | Own video (`scene` is `private_video`) | copied |
 | 1805 | Sticker | tried |
 | 1813 | Voice | noted |
 | 100000 and more | Something about the group | noted |
@@ -66,6 +67,7 @@ Reactions, recalls and "deleted for me" come as messages too, and are recognised
 by `command_type` in the JSON. Each reaction comes twice, as an emoji and as its English name.
 
 Photos are encrypted with AES-256-GCM. The key is in the message; the file is nonce (12 bytes), then the data with its tag.
+Over the live connection a photo comes without its addresses; the history has them (tried).
 
 ## Live connection
 
