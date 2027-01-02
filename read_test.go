@@ -286,6 +286,37 @@ func TestHistory(t *testing.T) {
 	equal(t, "same cursor", same.Next, 0)
 }
 
+func TestReload(t *testing.T) {
+	const path = "/v1/message/get"
+	f := newFake(t)
+	photo := body(9990000000000000003, `{}`)
+	photo.Type, photo.File = new(uint64(1802)), &pb.PrivateFile{Id: new("p"), Versions: []*pb.FileVersion{{Label: []byte("full"), Urls: []string{"https://p16.example.com/new"}}}}
+	list := []*pb.MessageBody{body(9990000000000000002, `{}`), photo}
+	f.on(path, func(w http.ResponseWriter, r *http.Request) {
+		answers(t, &pb.ResponseBody{Reload: &pb.MessageList{Messages: list}})(w, r)
+	})
+	c := f.client()
+	old := Message{ID: "9990000000000000003", Index: 1700000000000003}
+	m, err := c.Reload(t.Context(), groupChat, old)
+	if err != nil || m.ID != old.ID || m.File == nil || m.File.URL != "https://p16.example.com/new" {
+		t.Errorf("%+v, error %v", m, err)
+	}
+	r := f.only(path).message(t)
+	equal(t, "envelope", []uint64{r.GetType(), r.GetInbox()}, []uint64{2200, 1})
+	equal(t, "request", r.GetBody().GetReload().String(), (&pb.ReloadRequest{
+		ConversationId: new(group), Type: new(uint64(2)), ShortId: new(uint64(shortID)),
+		Messages: []*pb.MessagePlace{{ServerId: new(uint64(9990000000000000003)), Index: new(uint64(1700000000000003))}},
+	}).String())
+
+	list = list[:1]
+	if _, err := c.Reload(t.Context(), groupChat, old); err == nil {
+		t.Error("another message was taken for the one asked for")
+	}
+	if _, err := c.Reload(t.Context(), groupChat, Message{ID: old.ID}); err == nil || len(f.to(path)) != 2 {
+		t.Errorf("a message without an index was asked for, error %v", err)
+	}
+}
+
 func TestUsers(t *testing.T) {
 	const path = "/tiktok/v1/im/user/profile/"
 	f := newFake(t)

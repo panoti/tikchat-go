@@ -26,6 +26,7 @@ Every call is a POST with a `Request`, and the answer is a `Response`. `type` is
 |---|---|---|---|
 | Chats | `/v2/message/get_by_user_init` | 203 | tried |
 | History | `/v1/message/get_by_conversation` | 301 | tried |
+| Reload: single messages again | `/v1/message/get` | 2200 | tried |
 | Send | `/v1/message/send` | 100 | text tried; replies, photos and videos copied |
 | React | `/v1/message/set_property` | 705 | copied |
 | Typing | `/v1/client/input_status` | 411 | copied |
@@ -67,11 +68,12 @@ Reactions, recalls and "deleted for me" come as messages too, and are recognised
 by `command_type` in the JSON. Each reaction comes twice, as an emoji and as its English name.
 
 Photos are encrypted with AES-256-GCM. The key is in the message; the file is nonce (12 bytes), then the data with its tag.
-Over the live connection a photo comes without its addresses; the history has them (tried).
+Over the live connection a photo comes without its addresses; the history has them (tried), and so has Reload (tried).
 A video is not encrypted (tried).
 
-A voice message has no address at all. The website shows "this type of message is not supported" for it, and its own call that turns
-an ID into addresses (`/v1/media/get_urls`, 2004) was refused for one with code 200001 (tried).
+A voice message comes without an address, also from the history and from Reload (tried). The address would be where photos have theirs.
+The website shows "this type of message is not supported" for it, and a call named `/v1/media/get_urls` (2004) was refused for one with
+code 200001 (tried).
 
 ## Live connection
 

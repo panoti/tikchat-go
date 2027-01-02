@@ -51,6 +51,7 @@ message Body {
   optional ReactionRequest reaction = 705;
   optional SettingsRequest settings = 921;
   optional string upload_config = 2059;
+  optional ReloadRequest reload = 2200;
 }
 
 // Response is around every answer, and inside every frame of the live connection.
@@ -73,6 +74,7 @@ message ResponseBody {
   optional PropertyNotice property = 705;
   optional SettingsResult settings = 921;
   optional UploadConfigs upload_config = 2059;
+  optional MessageList reload = 2200;
 }
 
 // ---- chats
@@ -203,6 +205,20 @@ message HistoryRequest {
   optional uint64 count = 6;
 }
 
+// ReloadRequest asks for single messages by their places.
+message ReloadRequest {
+  optional string conversation_id = 1;
+  optional uint64 type = 2;
+  optional uint64 short_id = 3;
+  repeated MessagePlace messages = 4;
+}
+
+message MessagePlace {
+  optional uint64 server_id = 1;
+  optional uint64 index = 2;
+}
+
+// MessageList also answers a ReloadRequest, then with the messages alone.
 message MessageList {
   repeated MessageBody messages = 1;
   optional uint64 next_cursor = 2;

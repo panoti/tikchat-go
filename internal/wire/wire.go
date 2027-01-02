@@ -29,6 +29,7 @@ const (
 	Reaction     = 705
 	Settings     = 921
 	UploadConfig = 2059
+	Reload       = 2200
 )
 
 // Inboxes.

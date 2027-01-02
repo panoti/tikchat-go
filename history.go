@@ -3,6 +3,7 @@ package tikchat
 import (
 	"cmp"
 	"context"
+	"errors"
 	"slices"
 
 	"github.com/panoti/tikchat-go/internal/pb"
@@ -31,6 +32,35 @@ func (c *Client) History(ctx context.Context, chat Chat, cursor uint64) (Page, e
 		return Page{}, err
 	}
 	return pageFrom(answer.GetHistory(), cursor, p.self.ID), nil
+}
+
+// Reload reads one message again, for a new address of its file: [Client.Listen] brings photos without one, and addresses expire.
+// It needs the ID and the Index of the message.
+func (c *Client) Reload(ctx context.Context, chat Chat, message Message) (Message, error) {
+	p, err := c.page(ctx)
+	if err != nil {
+		return Message{}, err
+	}
+	id := parseID(message.ID)
+	if id == 0 || message.Index == 0 {
+		return Message{}, errors.New("reload: the message has no ID or no index")
+	}
+	answer, err := c.call(ctx, "reload", "/v1/message/get", wire.Reload, chat.inbox(), &pb.Body{Reload: &pb.ReloadRequest{
+		ConversationId: &chat.ID, Type: new(chat.kind()), ShortId: &chat.ShortID,
+		Messages: []*pb.MessagePlace{{ServerId: &id, Index: &message.Index}},
+	}}, false)
+	if err != nil {
+		return Message{}, err
+	}
+	for _, b := range answer.GetReload().GetMessages() {
+		if b.GetServerId() != id {
+			continue
+		}
+		if m := messageFrom(b, p.self.ID); m != nil {
+			return *m, nil
+		}
+	}
+	return Message{}, errors.New("reload: TikTok doesn't have the message any more")
 }
 
 func pageFrom(list *pb.MessageList, cursor uint64, self string) Page {

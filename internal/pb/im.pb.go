@@ -275,6 +275,7 @@ type Body struct {
 	Reaction      *ReactionRequest       `protobuf:"bytes,705,opt,name=reaction" json:"reaction,omitempty"`
 	Settings      *SettingsRequest       `protobuf:"bytes,921,opt,name=settings" json:"settings,omitempty"`
 	UploadConfig  *string                `protobuf:"bytes,2059,opt,name=upload_config,json=uploadConfig" json:"upload_config,omitempty"`
+	Reload        *ReloadRequest         `protobuf:"bytes,2200,opt,name=reload" json:"reload,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -386,6 +387,13 @@ func (x *Body) GetUploadConfig() string {
 	return ""
 }
 
+func (x *Body) GetReload() *ReloadRequest {
+	if x != nil {
+		return x.Reload
+	}
+	return nil
+}
+
 // Response is around every answer, and inside every frame of the live connection.
 type Response struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -475,6 +483,7 @@ type ResponseBody struct {
 	Property      *PropertyNotice        `protobuf:"bytes,705,opt,name=property" json:"property,omitempty"`
 	Settings      *SettingsResult        `protobuf:"bytes,921,opt,name=settings" json:"settings,omitempty"`
 	UploadConfig  *UploadConfigs         `protobuf:"bytes,2059,opt,name=upload_config,json=uploadConfig" json:"upload_config,omitempty"`
+	Reload        *MessageList           `protobuf:"bytes,2200,opt,name=reload" json:"reload,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -575,6 +584,13 @@ func (x *ResponseBody) GetSettings() *SettingsResult {
 func (x *ResponseBody) GetUploadConfig() *UploadConfigs {
 	if x != nil {
 		return x.UploadConfig
+	}
+	return nil
+}
+
+func (x *ResponseBody) GetReload() *MessageList {
+	if x != nil {
+		return x.Reload
 	}
 	return nil
 }
@@ -1615,6 +1631,128 @@ func (x *HistoryRequest) GetCount() uint64 {
 	return 0
 }
 
+// ReloadRequest asks for single messages by their places.
+type ReloadRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	ConversationId *string                `protobuf:"bytes,1,opt,name=conversation_id,json=conversationId" json:"conversation_id,omitempty"`
+	Type           *uint64                `protobuf:"varint,2,opt,name=type" json:"type,omitempty"`
+	ShortId        *uint64                `protobuf:"varint,3,opt,name=short_id,json=shortId" json:"short_id,omitempty"`
+	Messages       []*MessagePlace        `protobuf:"bytes,4,rep,name=messages" json:"messages,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *ReloadRequest) Reset() {
+	*x = ReloadRequest{}
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReloadRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReloadRequest) ProtoMessage() {}
+
+func (x *ReloadRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReloadRequest.ProtoReflect.Descriptor instead.
+func (*ReloadRequest) Descriptor() ([]byte, []int) {
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *ReloadRequest) GetConversationId() string {
+	if x != nil && x.ConversationId != nil {
+		return *x.ConversationId
+	}
+	return ""
+}
+
+func (x *ReloadRequest) GetType() uint64 {
+	if x != nil && x.Type != nil {
+		return *x.Type
+	}
+	return 0
+}
+
+func (x *ReloadRequest) GetShortId() uint64 {
+	if x != nil && x.ShortId != nil {
+		return *x.ShortId
+	}
+	return 0
+}
+
+func (x *ReloadRequest) GetMessages() []*MessagePlace {
+	if x != nil {
+		return x.Messages
+	}
+	return nil
+}
+
+type MessagePlace struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ServerId      *uint64                `protobuf:"varint,1,opt,name=server_id,json=serverId" json:"server_id,omitempty"`
+	Index         *uint64                `protobuf:"varint,2,opt,name=index" json:"index,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MessagePlace) Reset() {
+	*x = MessagePlace{}
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MessagePlace) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MessagePlace) ProtoMessage() {}
+
+func (x *MessagePlace) ProtoReflect() protoreflect.Message {
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MessagePlace.ProtoReflect.Descriptor instead.
+func (*MessagePlace) Descriptor() ([]byte, []int) {
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *MessagePlace) GetServerId() uint64 {
+	if x != nil && x.ServerId != nil {
+		return *x.ServerId
+	}
+	return 0
+}
+
+func (x *MessagePlace) GetIndex() uint64 {
+	if x != nil && x.Index != nil {
+		return *x.Index
+	}
+	return 0
+}
+
+// MessageList also answers a ReloadRequest, then with the messages alone.
 type MessageList struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Messages      []*MessageBody         `protobuf:"bytes,1,rep,name=messages" json:"messages,omitempty"`
@@ -1626,7 +1764,7 @@ type MessageList struct {
 
 func (x *MessageList) Reset() {
 	*x = MessageList{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[19]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1638,7 +1776,7 @@ func (x *MessageList) String() string {
 func (*MessageList) ProtoMessage() {}
 
 func (x *MessageList) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[19]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1651,7 +1789,7 @@ func (x *MessageList) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MessageList.ProtoReflect.Descriptor instead.
 func (*MessageList) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{19}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *MessageList) GetMessages() []*MessageBody {
@@ -1686,7 +1824,7 @@ type Reaction struct {
 
 func (x *Reaction) Reset() {
 	*x = Reaction{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[20]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1698,7 +1836,7 @@ func (x *Reaction) String() string {
 func (*Reaction) ProtoMessage() {}
 
 func (x *Reaction) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[20]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1711,7 +1849,7 @@ func (x *Reaction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Reaction.ProtoReflect.Descriptor instead.
 func (*Reaction) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{20}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *Reaction) GetKey() string {
@@ -1737,7 +1875,7 @@ type ReactionUsers struct {
 
 func (x *ReactionUsers) Reset() {
 	*x = ReactionUsers{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[21]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1749,7 +1887,7 @@ func (x *ReactionUsers) String() string {
 func (*ReactionUsers) ProtoMessage() {}
 
 func (x *ReactionUsers) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[21]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1762,7 +1900,7 @@ func (x *ReactionUsers) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReactionUsers.ProtoReflect.Descriptor instead.
 func (*ReactionUsers) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{21}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *ReactionUsers) GetEntries() []*ReactionUser {
@@ -1782,7 +1920,7 @@ type ReactionUser struct {
 
 func (x *ReactionUser) Reset() {
 	*x = ReactionUser{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[22]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1794,7 +1932,7 @@ func (x *ReactionUser) String() string {
 func (*ReactionUser) ProtoMessage() {}
 
 func (x *ReactionUser) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[22]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1807,7 +1945,7 @@ func (x *ReactionUser) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReactionUser.ProtoReflect.Descriptor instead.
 func (*ReactionUser) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{22}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ReactionUser) GetUserId() uint64 {
@@ -1838,7 +1976,7 @@ type Reference struct {
 
 func (x *Reference) Reset() {
 	*x = Reference{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[23]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1850,7 +1988,7 @@ func (x *Reference) String() string {
 func (*Reference) ProtoMessage() {}
 
 func (x *Reference) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[23]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1863,7 +2001,7 @@ func (x *Reference) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Reference.ProtoReflect.Descriptor instead.
 func (*Reference) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{23}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *Reference) GetServerId() uint64 {
@@ -1903,7 +2041,7 @@ type Text struct {
 
 func (x *Text) Reset() {
 	*x = Text{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[24]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1915,7 +2053,7 @@ func (x *Text) String() string {
 func (*Text) ProtoMessage() {}
 
 func (x *Text) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[24]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1928,7 +2066,7 @@ func (x *Text) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Text.ProtoReflect.Descriptor instead.
 func (*Text) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{24}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *Text) GetText() string {
@@ -1948,7 +2086,7 @@ type Size struct {
 
 func (x *Size) Reset() {
 	*x = Size{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[25]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1960,7 +2098,7 @@ func (x *Size) String() string {
 func (*Size) ProtoMessage() {}
 
 func (x *Size) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[25]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1973,7 +2111,7 @@ func (x *Size) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Size.ProtoReflect.Descriptor instead.
 func (*Size) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{25}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *Size) GetWidth() uint64 {
@@ -2000,7 +2138,7 @@ type Card struct {
 
 func (x *Card) Reset() {
 	*x = Card{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[26]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2012,7 +2150,7 @@ func (x *Card) String() string {
 func (*Card) ProtoMessage() {}
 
 func (x *Card) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[26]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2025,7 +2163,7 @@ func (x *Card) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Card.ProtoReflect.Descriptor instead.
 func (*Card) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{26}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *Card) GetSticker() *Sticker {
@@ -2052,7 +2190,7 @@ type Sticker struct {
 
 func (x *Sticker) Reset() {
 	*x = Sticker{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[27]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2064,7 +2202,7 @@ func (x *Sticker) String() string {
 func (*Sticker) ProtoMessage() {}
 
 func (x *Sticker) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[27]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2077,7 +2215,7 @@ func (x *Sticker) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Sticker.ProtoReflect.Descriptor instead.
 func (*Sticker) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{27}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *Sticker) GetPicture() *StickerPicture {
@@ -2105,7 +2243,7 @@ type StickerPicture struct {
 
 func (x *StickerPicture) Reset() {
 	*x = StickerPicture{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[28]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2117,7 +2255,7 @@ func (x *StickerPicture) String() string {
 func (*StickerPicture) ProtoMessage() {}
 
 func (x *StickerPicture) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[28]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2130,7 +2268,7 @@ func (x *StickerPicture) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StickerPicture.ProtoReflect.Descriptor instead.
 func (*StickerPicture) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{28}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *StickerPicture) GetPath() string {
@@ -2165,7 +2303,7 @@ type StickerTexts struct {
 
 func (x *StickerTexts) Reset() {
 	*x = StickerTexts{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[29]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2177,7 +2315,7 @@ func (x *StickerTexts) String() string {
 func (*StickerTexts) ProtoMessage() {}
 
 func (x *StickerTexts) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[29]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2190,7 +2328,7 @@ func (x *StickerTexts) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StickerTexts.ProtoReflect.Descriptor instead.
 func (*StickerTexts) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{29}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *StickerTexts) GetFirst() *Text {
@@ -2223,7 +2361,7 @@ type Voice struct {
 
 func (x *Voice) Reset() {
 	*x = Voice{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[30]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2235,7 +2373,7 @@ func (x *Voice) String() string {
 func (*Voice) ProtoMessage() {}
 
 func (x *Voice) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[30]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2248,7 +2386,7 @@ func (x *Voice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Voice.ProtoReflect.Descriptor instead.
 func (*Voice) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{30}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *Voice) GetWaveform() *Waveform {
@@ -2269,7 +2407,7 @@ type Waveform struct {
 
 func (x *Waveform) Reset() {
 	*x = Waveform{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[31]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2281,7 +2419,7 @@ func (x *Waveform) String() string {
 func (*Waveform) ProtoMessage() {}
 
 func (x *Waveform) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[31]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2294,7 +2432,7 @@ func (x *Waveform) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Waveform.ProtoReflect.Descriptor instead.
 func (*Waveform) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{31}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *Waveform) GetLevels() []float32 {
@@ -2326,7 +2464,7 @@ type PrivateFile struct {
 
 func (x *PrivateFile) Reset() {
 	*x = PrivateFile{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[32]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2338,7 +2476,7 @@ func (x *PrivateFile) String() string {
 func (*PrivateFile) ProtoMessage() {}
 
 func (x *PrivateFile) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[32]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2351,7 +2489,7 @@ func (x *PrivateFile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PrivateFile.ProtoReflect.Descriptor instead.
 func (*PrivateFile) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{32}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *PrivateFile) GetId() string {
@@ -2396,7 +2534,7 @@ type FileVersion struct {
 
 func (x *FileVersion) Reset() {
 	*x = FileVersion{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[33]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2408,7 +2546,7 @@ func (x *FileVersion) String() string {
 func (*FileVersion) ProtoMessage() {}
 
 func (x *FileVersion) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[33]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2421,7 +2559,7 @@ func (x *FileVersion) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FileVersion.ProtoReflect.Descriptor instead.
 func (*FileVersion) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{33}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *FileVersion) GetLabel() []byte {
@@ -2480,7 +2618,7 @@ type SendRequest struct {
 
 func (x *SendRequest) Reset() {
 	*x = SendRequest{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[34]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2492,7 +2630,7 @@ func (x *SendRequest) String() string {
 func (*SendRequest) ProtoMessage() {}
 
 func (x *SendRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[34]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2505,7 +2643,7 @@ func (x *SendRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendRequest.ProtoReflect.Descriptor instead.
 func (*SendRequest) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{34}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *SendRequest) GetConversationId() string {
@@ -2604,7 +2742,7 @@ type SendReference struct {
 
 func (x *SendReference) Reset() {
 	*x = SendReference{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[35]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2616,7 +2754,7 @@ func (x *SendReference) String() string {
 func (*SendReference) ProtoMessage() {}
 
 func (x *SendReference) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[35]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2629,7 +2767,7 @@ func (x *SendReference) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendReference.ProtoReflect.Descriptor instead.
 func (*SendReference) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{35}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *SendReference) GetServerId() uint64 {
@@ -2670,7 +2808,7 @@ type SendCard struct {
 
 func (x *SendCard) Reset() {
 	*x = SendCard{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[36]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2682,7 +2820,7 @@ func (x *SendCard) String() string {
 func (*SendCard) ProtoMessage() {}
 
 func (x *SendCard) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[36]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2695,7 +2833,7 @@ func (x *SendCard) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendCard.ProtoReflect.Descriptor instead.
 func (*SendCard) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{36}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *SendCard) GetPhoto() *SendPhoto {
@@ -2723,7 +2861,7 @@ type SendPhoto struct {
 
 func (x *SendPhoto) Reset() {
 	*x = SendPhoto{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[37]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2735,7 +2873,7 @@ func (x *SendPhoto) String() string {
 func (*SendPhoto) ProtoMessage() {}
 
 func (x *SendPhoto) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[37]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2748,7 +2886,7 @@ func (x *SendPhoto) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendPhoto.ProtoReflect.Descriptor instead.
 func (*SendPhoto) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{37}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *SendPhoto) GetPictures() []*SendPhotoPicture {
@@ -2784,7 +2922,7 @@ type SendPhotoPicture struct {
 
 func (x *SendPhotoPicture) Reset() {
 	*x = SendPhotoPicture{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[38]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2796,7 +2934,7 @@ func (x *SendPhotoPicture) String() string {
 func (*SendPhotoPicture) ProtoMessage() {}
 
 func (x *SendPhotoPicture) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[38]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2809,7 +2947,7 @@ func (x *SendPhotoPicture) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendPhotoPicture.ProtoReflect.Descriptor instead.
 func (*SendPhotoPicture) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{38}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *SendPhotoPicture) GetPath() string {
@@ -2849,7 +2987,7 @@ type SendPhotoExtra struct {
 
 func (x *SendPhotoExtra) Reset() {
 	*x = SendPhotoExtra{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[39]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2861,7 +2999,7 @@ func (x *SendPhotoExtra) String() string {
 func (*SendPhotoExtra) ProtoMessage() {}
 
 func (x *SendPhotoExtra) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[39]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2874,7 +3012,7 @@ func (x *SendPhotoExtra) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendPhotoExtra.ProtoReflect.Descriptor instead.
 func (*SendPhotoExtra) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{39}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *SendPhotoExtra) GetEntries() []*SendPhotoExtraEntry {
@@ -2894,7 +3032,7 @@ type SendPhotoExtraEntry struct {
 
 func (x *SendPhotoExtraEntry) Reset() {
 	*x = SendPhotoExtraEntry{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[40]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2906,7 +3044,7 @@ func (x *SendPhotoExtraEntry) String() string {
 func (*SendPhotoExtraEntry) ProtoMessage() {}
 
 func (x *SendPhotoExtraEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[40]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2919,7 +3057,7 @@ func (x *SendPhotoExtraEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendPhotoExtraEntry.ProtoReflect.Descriptor instead.
 func (*SendPhotoExtraEntry) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{40}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *SendPhotoExtraEntry) GetPath() string {
@@ -2946,7 +3084,7 @@ type SendVideo struct {
 
 func (x *SendVideo) Reset() {
 	*x = SendVideo{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[41]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2958,7 +3096,7 @@ func (x *SendVideo) String() string {
 func (*SendVideo) ProtoMessage() {}
 
 func (x *SendVideo) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[41]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2971,7 +3109,7 @@ func (x *SendVideo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendVideo.ProtoReflect.Descriptor instead.
 func (*SendVideo) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{41}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *SendVideo) GetFile() *SendVideoFile {
@@ -3000,7 +3138,7 @@ type SendVideoFile struct {
 
 func (x *SendVideoFile) Reset() {
 	*x = SendVideoFile{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[42]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3012,7 +3150,7 @@ func (x *SendVideoFile) String() string {
 func (*SendVideoFile) ProtoMessage() {}
 
 func (x *SendVideoFile) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[42]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3025,7 +3163,7 @@ func (x *SendVideoFile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendVideoFile.ProtoReflect.Descriptor instead.
 func (*SendVideoFile) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{42}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *SendVideoFile) GetId() string {
@@ -3065,7 +3203,7 @@ type VideoPoster struct {
 
 func (x *VideoPoster) Reset() {
 	*x = VideoPoster{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[43]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3077,7 +3215,7 @@ func (x *VideoPoster) String() string {
 func (*VideoPoster) ProtoMessage() {}
 
 func (x *VideoPoster) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[43]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3090,7 +3228,7 @@ func (x *VideoPoster) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VideoPoster.ProtoReflect.Descriptor instead.
 func (*VideoPoster) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{43}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *VideoPoster) GetPath() string {
@@ -3109,7 +3247,7 @@ type SendVideoExtra struct {
 
 func (x *SendVideoExtra) Reset() {
 	*x = SendVideoExtra{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[44]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3121,7 +3259,7 @@ func (x *SendVideoExtra) String() string {
 func (*SendVideoExtra) ProtoMessage() {}
 
 func (x *SendVideoExtra) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[44]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3134,7 +3272,7 @@ func (x *SendVideoExtra) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendVideoExtra.ProtoReflect.Descriptor instead.
 func (*SendVideoExtra) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{44}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *SendVideoExtra) GetEntries() []*SendVideoExtraEntry {
@@ -3153,7 +3291,7 @@ type SendVideoExtraEntry struct {
 
 func (x *SendVideoExtraEntry) Reset() {
 	*x = SendVideoExtraEntry{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[45]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3165,7 +3303,7 @@ func (x *SendVideoExtraEntry) String() string {
 func (*SendVideoExtraEntry) ProtoMessage() {}
 
 func (x *SendVideoExtraEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[45]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3178,7 +3316,7 @@ func (x *SendVideoExtraEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendVideoExtraEntry.ProtoReflect.Descriptor instead.
 func (*SendVideoExtraEntry) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{45}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *SendVideoExtraEntry) GetVideo() *VideoPoster {
@@ -3201,7 +3339,7 @@ type SendFile struct {
 
 func (x *SendFile) Reset() {
 	*x = SendFile{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[46]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3213,7 +3351,7 @@ func (x *SendFile) String() string {
 func (*SendFile) ProtoMessage() {}
 
 func (x *SendFile) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[46]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3226,7 +3364,7 @@ func (x *SendFile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendFile.ProtoReflect.Descriptor instead.
 func (*SendFile) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{46}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *SendFile) GetKind() uint64 {
@@ -3271,7 +3409,7 @@ type FileInfo struct {
 
 func (x *FileInfo) Reset() {
 	*x = FileInfo{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[47]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3283,7 +3421,7 @@ func (x *FileInfo) String() string {
 func (*FileInfo) ProtoMessage() {}
 
 func (x *FileInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[47]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3296,7 +3434,7 @@ func (x *FileInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FileInfo.ProtoReflect.Descriptor instead.
 func (*FileInfo) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{47}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *FileInfo) GetWidth() uint64 {
@@ -3355,7 +3493,7 @@ type SendResult struct {
 
 func (x *SendResult) Reset() {
 	*x = SendResult{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[48]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3367,7 +3505,7 @@ func (x *SendResult) String() string {
 func (*SendResult) ProtoMessage() {}
 
 func (x *SendResult) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[48]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3380,7 +3518,7 @@ func (x *SendResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendResult.ProtoReflect.Descriptor instead.
 func (*SendResult) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{48}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *SendResult) GetServerId() uint64 {
@@ -3430,7 +3568,7 @@ type TypingRequest struct {
 
 func (x *TypingRequest) Reset() {
 	*x = TypingRequest{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[49]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3442,7 +3580,7 @@ func (x *TypingRequest) String() string {
 func (*TypingRequest) ProtoMessage() {}
 
 func (x *TypingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[49]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3455,7 +3593,7 @@ func (x *TypingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TypingRequest.ProtoReflect.Descriptor instead.
 func (*TypingRequest) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{49}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *TypingRequest) GetConversationId() string {
@@ -3501,7 +3639,7 @@ type MarkReadRequest struct {
 
 func (x *MarkReadRequest) Reset() {
 	*x = MarkReadRequest{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[50]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3513,7 +3651,7 @@ func (x *MarkReadRequest) String() string {
 func (*MarkReadRequest) ProtoMessage() {}
 
 func (x *MarkReadRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[50]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3526,7 +3664,7 @@ func (x *MarkReadRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MarkReadRequest.ProtoReflect.Descriptor instead.
 func (*MarkReadRequest) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{50}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *MarkReadRequest) GetConversationId() string {
@@ -3583,7 +3721,7 @@ type MessageTarget struct {
 
 func (x *MessageTarget) Reset() {
 	*x = MessageTarget{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[51]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3595,7 +3733,7 @@ func (x *MessageTarget) String() string {
 func (*MessageTarget) ProtoMessage() {}
 
 func (x *MessageTarget) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[51]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3608,7 +3746,7 @@ func (x *MessageTarget) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MessageTarget.ProtoReflect.Descriptor instead.
 func (*MessageTarget) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{51}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *MessageTarget) GetConversationId() string {
@@ -3649,7 +3787,7 @@ type ReactionRequest struct {
 
 func (x *ReactionRequest) Reset() {
 	*x = ReactionRequest{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[52]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3661,7 +3799,7 @@ func (x *ReactionRequest) String() string {
 func (*ReactionRequest) ProtoMessage() {}
 
 func (x *ReactionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[52]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3674,7 +3812,7 @@ func (x *ReactionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReactionRequest.ProtoReflect.Descriptor instead.
 func (*ReactionRequest) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{52}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *ReactionRequest) GetChange() *ReactionChange {
@@ -3705,7 +3843,7 @@ type ReactionChange struct {
 
 func (x *ReactionChange) Reset() {
 	*x = ReactionChange{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[53]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3717,7 +3855,7 @@ func (x *ReactionChange) String() string {
 func (*ReactionChange) ProtoMessage() {}
 
 func (x *ReactionChange) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[53]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3730,7 +3868,7 @@ func (x *ReactionChange) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReactionChange.ProtoReflect.Descriptor instead.
 func (*ReactionChange) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{53}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *ReactionChange) GetConversationId() string {
@@ -3787,7 +3925,7 @@ type ReactionEdit struct {
 
 func (x *ReactionEdit) Reset() {
 	*x = ReactionEdit{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[54]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3799,7 +3937,7 @@ func (x *ReactionEdit) String() string {
 func (*ReactionEdit) ProtoMessage() {}
 
 func (x *ReactionEdit) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[54]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3812,7 +3950,7 @@ func (x *ReactionEdit) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReactionEdit.ProtoReflect.Descriptor instead.
 func (*ReactionEdit) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{54}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *ReactionEdit) GetOperation() uint64 {
@@ -3845,7 +3983,7 @@ type UploadConfigs struct {
 
 func (x *UploadConfigs) Reset() {
 	*x = UploadConfigs{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[55]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3857,7 +3995,7 @@ func (x *UploadConfigs) String() string {
 func (*UploadConfigs) ProtoMessage() {}
 
 func (x *UploadConfigs) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[55]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3870,7 +4008,7 @@ func (x *UploadConfigs) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UploadConfigs.ProtoReflect.Descriptor instead.
 func (*UploadConfigs) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{55}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *UploadConfigs) GetEntries() []*UploadConfig {
@@ -3897,7 +4035,7 @@ type UploadConfig struct {
 
 func (x *UploadConfig) Reset() {
 	*x = UploadConfig{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[56]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3909,7 +4047,7 @@ func (x *UploadConfig) String() string {
 func (*UploadConfig) ProtoMessage() {}
 
 func (x *UploadConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[56]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3922,7 +4060,7 @@ func (x *UploadConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UploadConfig.ProtoReflect.Descriptor instead.
 func (*UploadConfig) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{56}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *UploadConfig) GetKind() uint64 {
@@ -3988,7 +4126,7 @@ type Frame struct {
 
 func (x *Frame) Reset() {
 	*x = Frame{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[57]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4000,7 +4138,7 @@ func (x *Frame) String() string {
 func (*Frame) ProtoMessage() {}
 
 func (x *Frame) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[57]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4013,7 +4151,7 @@ func (x *Frame) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Frame.ProtoReflect.Descriptor instead.
 func (*Frame) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{57}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *Frame) GetSequence() uint64 {
@@ -4047,7 +4185,7 @@ type NewMessage struct {
 
 func (x *NewMessage) Reset() {
 	*x = NewMessage{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[58]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4059,7 +4197,7 @@ func (x *NewMessage) String() string {
 func (*NewMessage) ProtoMessage() {}
 
 func (x *NewMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[58]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4072,7 +4210,7 @@ func (x *NewMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NewMessage.ProtoReflect.Descriptor instead.
 func (*NewMessage) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{58}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *NewMessage) GetConversationId() string {
@@ -4103,7 +4241,7 @@ type SeenNotice struct {
 
 func (x *SeenNotice) Reset() {
 	*x = SeenNotice{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[59]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4115,7 +4253,7 @@ func (x *SeenNotice) String() string {
 func (*SeenNotice) ProtoMessage() {}
 
 func (x *SeenNotice) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[59]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4128,7 +4266,7 @@ func (x *SeenNotice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SeenNotice.ProtoReflect.Descriptor instead.
 func (*SeenNotice) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{59}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *SeenNotice) GetConversationId() string {
@@ -4178,7 +4316,7 @@ type TypingNotice struct {
 
 func (x *TypingNotice) Reset() {
 	*x = TypingNotice{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[60]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4190,7 +4328,7 @@ func (x *TypingNotice) String() string {
 func (*TypingNotice) ProtoMessage() {}
 
 func (x *TypingNotice) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[60]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4203,7 +4341,7 @@ func (x *TypingNotice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TypingNotice.ProtoReflect.Descriptor instead.
 func (*TypingNotice) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{60}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *TypingNotice) GetSender() uint64 {
@@ -4244,7 +4382,7 @@ type PropertyNotice struct {
 
 func (x *PropertyNotice) Reset() {
 	*x = PropertyNotice{}
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[61]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4256,7 +4394,7 @@ func (x *PropertyNotice) String() string {
 func (*PropertyNotice) ProtoMessage() {}
 
 func (x *PropertyNotice) ProtoReflect() protoreflect.Message {
-	mi := &file_tiktok_im_v1_im_proto_msgTypes[61]
+	mi := &file_tiktok_im_v1_im_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4269,7 +4407,7 @@ func (x *PropertyNotice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PropertyNotice.ProtoReflect.Descriptor instead.
 func (*PropertyNotice) Descriptor() ([]byte, []int) {
-	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{61}
+	return file_tiktok_im_v1_im_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *PropertyNotice) GetConversationId() string {
@@ -4310,7 +4448,7 @@ const file_tiktok_im_v1_im_proto_rawDesc = "" +
 	"\x06client\x18\v \x01(\tR\x06client\x12,\n" +
 	"\bmetadata\x18\x0f \x03(\v2\x10.tiktok.im.v1.KVR\bmetadata\x12\x1d\n" +
 	"\n" +
-	"final_flag\x18\x12 \x01(\x04R\tfinalFlag\"\xe7\x04\n" +
+	"final_flag\x18\x12 \x01(\x04R\tfinalFlag\"\x9d\x05\n" +
 	"\x04Body\x12-\n" +
 	"\x04send\x18d \x01(\v2\x19.tiktok.im.v1.SendRequestR\x04send\x12;\n" +
 	"\tchat_list\x18\xcb\x01 \x01(\v2\x1d.tiktok.im.v1.ChatListRequestR\bchatList\x127\n" +
@@ -4323,13 +4461,14 @@ const file_tiktok_im_v1_im_proto_rawDesc = "" +
 	"\x06recall\x18\xbe\x05 \x01(\v2\x1b.tiktok.im.v1.MessageTargetR\x06recall\x12:\n" +
 	"\breaction\x18\xc1\x05 \x01(\v2\x1d.tiktok.im.v1.ReactionRequestR\breaction\x12:\n" +
 	"\bsettings\x18\x99\a \x01(\v2\x1d.tiktok.im.v1.SettingsRequestR\bsettings\x12$\n" +
-	"\rupload_config\x18\x8b\x10 \x01(\tR\fuploadConfig\"\x9c\x01\n" +
+	"\rupload_config\x18\x8b\x10 \x01(\tR\fuploadConfig\x124\n" +
+	"\x06reload\x18\x98\x11 \x01(\v2\x1b.tiktok.im.v1.ReloadRequestR\x06reload\"\x9c\x01\n" +
 	"\bResponse\x12\x12\n" +
 	"\x04type\x18\x01 \x01(\x04R\x04type\x12\x1a\n" +
 	"\bsequence\x18\x02 \x01(\x04R\bsequence\x12\x16\n" +
 	"\x06status\x18\x03 \x01(\x04R\x06status\x12\x18\n" +
 	"\amessage\x18\x04 \x01(\tR\amessage\x12.\n" +
-	"\x04body\x18\x06 \x01(\v2\x1a.tiktok.im.v1.ResponseBodyR\x04body\"\xc3\x04\n" +
+	"\x04body\x18\x06 \x01(\v2\x1a.tiktok.im.v1.ResponseBodyR\x04body\"\xf7\x04\n" +
 	"\fResponseBody\x12,\n" +
 	"\x04send\x18d \x01(\v2\x18.tiktok.im.v1.SendResultR\x04send\x124\n" +
 	"\tchat_list\x18\xcb\x01 \x01(\v2\x16.tiktok.im.v1.ChatListR\bchatList\x124\n" +
@@ -4342,7 +4481,8 @@ const file_tiktok_im_v1_im_proto_rawDesc = "" +
 	"createChat\x129\n" +
 	"\bproperty\x18\xc1\x05 \x01(\v2\x1c.tiktok.im.v1.PropertyNoticeR\bproperty\x129\n" +
 	"\bsettings\x18\x99\a \x01(\v2\x1c.tiktok.im.v1.SettingsResultR\bsettings\x12A\n" +
-	"\rupload_config\x18\x8b\x10 \x01(\v2\x1b.tiktok.im.v1.UploadConfigsR\fuploadConfig\")\n" +
+	"\rupload_config\x18\x8b\x10 \x01(\v2\x1b.tiktok.im.v1.UploadConfigsR\fuploadConfig\x122\n" +
+	"\x06reload\x18\x98\x11 \x01(\v2\x19.tiktok.im.v1.MessageListR\x06reload\")\n" +
 	"\x0fChatListRequest\x12\x16\n" +
 	"\x06offset\x18\x01 \x01(\x04R\x06offset\"\xe0\x01\n" +
 	"\bChatList\x12>\n" +
@@ -4434,7 +4574,15 @@ const file_tiktok_im_v1_im_proto_rawDesc = "" +
 	"\bshort_id\x18\x03 \x01(\x04R\ashortId\x12\x1c\n" +
 	"\tdirection\x18\x04 \x01(\x04R\tdirection\x12\x16\n" +
 	"\x06cursor\x18\x05 \x01(\x04R\x06cursor\x12\x14\n" +
-	"\x05count\x18\x06 \x01(\x04R\x05count\"\x80\x01\n" +
+	"\x05count\x18\x06 \x01(\x04R\x05count\"\x9f\x01\n" +
+	"\rReloadRequest\x12'\n" +
+	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\x12\x12\n" +
+	"\x04type\x18\x02 \x01(\x04R\x04type\x12\x19\n" +
+	"\bshort_id\x18\x03 \x01(\x04R\ashortId\x126\n" +
+	"\bmessages\x18\x04 \x03(\v2\x1a.tiktok.im.v1.MessagePlaceR\bmessages\"A\n" +
+	"\fMessagePlace\x12\x1b\n" +
+	"\tserver_id\x18\x01 \x01(\x04R\bserverId\x12\x14\n" +
+	"\x05index\x18\x02 \x01(\x04R\x05index\"\x80\x01\n" +
 	"\vMessageList\x125\n" +
 	"\bmessages\x18\x01 \x03(\v2\x19.tiktok.im.v1.MessageBodyR\bmessages\x12\x1f\n" +
 	"\vnext_cursor\x18\x02 \x01(\x04R\n" +
@@ -4644,7 +4792,7 @@ func file_tiktok_im_v1_im_proto_rawDescGZIP() []byte {
 	return file_tiktok_im_v1_im_proto_rawDescData
 }
 
-var file_tiktok_im_v1_im_proto_msgTypes = make([]protoimpl.MessageInfo, 62)
+var file_tiktok_im_v1_im_proto_msgTypes = make([]protoimpl.MessageInfo, 64)
 var file_tiktok_im_v1_im_proto_goTypes = []any{
 	(*KV)(nil),                  // 0: tiktok.im.v1.KV
 	(*Tag)(nil),                 // 1: tiktok.im.v1.Tag
@@ -4665,131 +4813,136 @@ var file_tiktok_im_v1_im_proto_goTypes = []any{
 	(*CreateChatResult)(nil),    // 16: tiktok.im.v1.CreateChatResult
 	(*MessageBody)(nil),         // 17: tiktok.im.v1.MessageBody
 	(*HistoryRequest)(nil),      // 18: tiktok.im.v1.HistoryRequest
-	(*MessageList)(nil),         // 19: tiktok.im.v1.MessageList
-	(*Reaction)(nil),            // 20: tiktok.im.v1.Reaction
-	(*ReactionUsers)(nil),       // 21: tiktok.im.v1.ReactionUsers
-	(*ReactionUser)(nil),        // 22: tiktok.im.v1.ReactionUser
-	(*Reference)(nil),           // 23: tiktok.im.v1.Reference
-	(*Text)(nil),                // 24: tiktok.im.v1.Text
-	(*Size)(nil),                // 25: tiktok.im.v1.Size
-	(*Card)(nil),                // 26: tiktok.im.v1.Card
-	(*Sticker)(nil),             // 27: tiktok.im.v1.Sticker
-	(*StickerPicture)(nil),      // 28: tiktok.im.v1.StickerPicture
-	(*StickerTexts)(nil),        // 29: tiktok.im.v1.StickerTexts
-	(*Voice)(nil),               // 30: tiktok.im.v1.Voice
-	(*Waveform)(nil),            // 31: tiktok.im.v1.Waveform
-	(*PrivateFile)(nil),         // 32: tiktok.im.v1.PrivateFile
-	(*FileVersion)(nil),         // 33: tiktok.im.v1.FileVersion
-	(*SendRequest)(nil),         // 34: tiktok.im.v1.SendRequest
-	(*SendReference)(nil),       // 35: tiktok.im.v1.SendReference
-	(*SendCard)(nil),            // 36: tiktok.im.v1.SendCard
-	(*SendPhoto)(nil),           // 37: tiktok.im.v1.SendPhoto
-	(*SendPhotoPicture)(nil),    // 38: tiktok.im.v1.SendPhotoPicture
-	(*SendPhotoExtra)(nil),      // 39: tiktok.im.v1.SendPhotoExtra
-	(*SendPhotoExtraEntry)(nil), // 40: tiktok.im.v1.SendPhotoExtraEntry
-	(*SendVideo)(nil),           // 41: tiktok.im.v1.SendVideo
-	(*SendVideoFile)(nil),       // 42: tiktok.im.v1.SendVideoFile
-	(*VideoPoster)(nil),         // 43: tiktok.im.v1.VideoPoster
-	(*SendVideoExtra)(nil),      // 44: tiktok.im.v1.SendVideoExtra
-	(*SendVideoExtraEntry)(nil), // 45: tiktok.im.v1.SendVideoExtraEntry
-	(*SendFile)(nil),            // 46: tiktok.im.v1.SendFile
-	(*FileInfo)(nil),            // 47: tiktok.im.v1.FileInfo
-	(*SendResult)(nil),          // 48: tiktok.im.v1.SendResult
-	(*TypingRequest)(nil),       // 49: tiktok.im.v1.TypingRequest
-	(*MarkReadRequest)(nil),     // 50: tiktok.im.v1.MarkReadRequest
-	(*MessageTarget)(nil),       // 51: tiktok.im.v1.MessageTarget
-	(*ReactionRequest)(nil),     // 52: tiktok.im.v1.ReactionRequest
-	(*ReactionChange)(nil),      // 53: tiktok.im.v1.ReactionChange
-	(*ReactionEdit)(nil),        // 54: tiktok.im.v1.ReactionEdit
-	(*UploadConfigs)(nil),       // 55: tiktok.im.v1.UploadConfigs
-	(*UploadConfig)(nil),        // 56: tiktok.im.v1.UploadConfig
-	(*Frame)(nil),               // 57: tiktok.im.v1.Frame
-	(*NewMessage)(nil),          // 58: tiktok.im.v1.NewMessage
-	(*SeenNotice)(nil),          // 59: tiktok.im.v1.SeenNotice
-	(*TypingNotice)(nil),        // 60: tiktok.im.v1.TypingNotice
-	(*PropertyNotice)(nil),      // 61: tiktok.im.v1.PropertyNotice
+	(*ReloadRequest)(nil),       // 19: tiktok.im.v1.ReloadRequest
+	(*MessagePlace)(nil),        // 20: tiktok.im.v1.MessagePlace
+	(*MessageList)(nil),         // 21: tiktok.im.v1.MessageList
+	(*Reaction)(nil),            // 22: tiktok.im.v1.Reaction
+	(*ReactionUsers)(nil),       // 23: tiktok.im.v1.ReactionUsers
+	(*ReactionUser)(nil),        // 24: tiktok.im.v1.ReactionUser
+	(*Reference)(nil),           // 25: tiktok.im.v1.Reference
+	(*Text)(nil),                // 26: tiktok.im.v1.Text
+	(*Size)(nil),                // 27: tiktok.im.v1.Size
+	(*Card)(nil),                // 28: tiktok.im.v1.Card
+	(*Sticker)(nil),             // 29: tiktok.im.v1.Sticker
+	(*StickerPicture)(nil),      // 30: tiktok.im.v1.StickerPicture
+	(*StickerTexts)(nil),        // 31: tiktok.im.v1.StickerTexts
+	(*Voice)(nil),               // 32: tiktok.im.v1.Voice
+	(*Waveform)(nil),            // 33: tiktok.im.v1.Waveform
+	(*PrivateFile)(nil),         // 34: tiktok.im.v1.PrivateFile
+	(*FileVersion)(nil),         // 35: tiktok.im.v1.FileVersion
+	(*SendRequest)(nil),         // 36: tiktok.im.v1.SendRequest
+	(*SendReference)(nil),       // 37: tiktok.im.v1.SendReference
+	(*SendCard)(nil),            // 38: tiktok.im.v1.SendCard
+	(*SendPhoto)(nil),           // 39: tiktok.im.v1.SendPhoto
+	(*SendPhotoPicture)(nil),    // 40: tiktok.im.v1.SendPhotoPicture
+	(*SendPhotoExtra)(nil),      // 41: tiktok.im.v1.SendPhotoExtra
+	(*SendPhotoExtraEntry)(nil), // 42: tiktok.im.v1.SendPhotoExtraEntry
+	(*SendVideo)(nil),           // 43: tiktok.im.v1.SendVideo
+	(*SendVideoFile)(nil),       // 44: tiktok.im.v1.SendVideoFile
+	(*VideoPoster)(nil),         // 45: tiktok.im.v1.VideoPoster
+	(*SendVideoExtra)(nil),      // 46: tiktok.im.v1.SendVideoExtra
+	(*SendVideoExtraEntry)(nil), // 47: tiktok.im.v1.SendVideoExtraEntry
+	(*SendFile)(nil),            // 48: tiktok.im.v1.SendFile
+	(*FileInfo)(nil),            // 49: tiktok.im.v1.FileInfo
+	(*SendResult)(nil),          // 50: tiktok.im.v1.SendResult
+	(*TypingRequest)(nil),       // 51: tiktok.im.v1.TypingRequest
+	(*MarkReadRequest)(nil),     // 52: tiktok.im.v1.MarkReadRequest
+	(*MessageTarget)(nil),       // 53: tiktok.im.v1.MessageTarget
+	(*ReactionRequest)(nil),     // 54: tiktok.im.v1.ReactionRequest
+	(*ReactionChange)(nil),      // 55: tiktok.im.v1.ReactionChange
+	(*ReactionEdit)(nil),        // 56: tiktok.im.v1.ReactionEdit
+	(*UploadConfigs)(nil),       // 57: tiktok.im.v1.UploadConfigs
+	(*UploadConfig)(nil),        // 58: tiktok.im.v1.UploadConfig
+	(*Frame)(nil),               // 59: tiktok.im.v1.Frame
+	(*NewMessage)(nil),          // 60: tiktok.im.v1.NewMessage
+	(*SeenNotice)(nil),          // 61: tiktok.im.v1.SeenNotice
+	(*TypingNotice)(nil),        // 62: tiktok.im.v1.TypingNotice
+	(*PropertyNotice)(nil),      // 63: tiktok.im.v1.PropertyNotice
 }
 var file_tiktok_im_v1_im_proto_depIdxs = []int32{
 	3,  // 0: tiktok.im.v1.Request.body:type_name -> tiktok.im.v1.Body
 	0,  // 1: tiktok.im.v1.Request.metadata:type_name -> tiktok.im.v1.KV
-	34, // 2: tiktok.im.v1.Body.send:type_name -> tiktok.im.v1.SendRequest
+	36, // 2: tiktok.im.v1.Body.send:type_name -> tiktok.im.v1.SendRequest
 	6,  // 3: tiktok.im.v1.Body.chat_list:type_name -> tiktok.im.v1.ChatListRequest
 	18, // 4: tiktok.im.v1.Body.history:type_name -> tiktok.im.v1.HistoryRequest
-	49, // 5: tiktok.im.v1.Body.typing:type_name -> tiktok.im.v1.TypingRequest
-	50, // 6: tiktok.im.v1.Body.mark_read:type_name -> tiktok.im.v1.MarkReadRequest
+	51, // 5: tiktok.im.v1.Body.typing:type_name -> tiktok.im.v1.TypingRequest
+	52, // 6: tiktok.im.v1.Body.mark_read:type_name -> tiktok.im.v1.MarkReadRequest
 	15, // 7: tiktok.im.v1.Body.create_chat:type_name -> tiktok.im.v1.CreateChatRequest
-	51, // 8: tiktok.im.v1.Body.hide:type_name -> tiktok.im.v1.MessageTarget
-	51, // 9: tiktok.im.v1.Body.recall:type_name -> tiktok.im.v1.MessageTarget
-	52, // 10: tiktok.im.v1.Body.reaction:type_name -> tiktok.im.v1.ReactionRequest
+	53, // 8: tiktok.im.v1.Body.hide:type_name -> tiktok.im.v1.MessageTarget
+	53, // 9: tiktok.im.v1.Body.recall:type_name -> tiktok.im.v1.MessageTarget
+	54, // 10: tiktok.im.v1.Body.reaction:type_name -> tiktok.im.v1.ReactionRequest
 	13, // 11: tiktok.im.v1.Body.settings:type_name -> tiktok.im.v1.SettingsRequest
-	5,  // 12: tiktok.im.v1.Response.body:type_name -> tiktok.im.v1.ResponseBody
-	48, // 13: tiktok.im.v1.ResponseBody.send:type_name -> tiktok.im.v1.SendResult
-	7,  // 14: tiktok.im.v1.ResponseBody.chat_list:type_name -> tiktok.im.v1.ChatList
-	19, // 15: tiktok.im.v1.ResponseBody.history:type_name -> tiktok.im.v1.MessageList
-	58, // 16: tiktok.im.v1.ResponseBody.new_message:type_name -> tiktok.im.v1.NewMessage
-	59, // 17: tiktok.im.v1.ResponseBody.seen:type_name -> tiktok.im.v1.SeenNotice
-	60, // 18: tiktok.im.v1.ResponseBody.typing:type_name -> tiktok.im.v1.TypingNotice
-	16, // 19: tiktok.im.v1.ResponseBody.create_chat:type_name -> tiktok.im.v1.CreateChatResult
-	61, // 20: tiktok.im.v1.ResponseBody.property:type_name -> tiktok.im.v1.PropertyNotice
-	14, // 21: tiktok.im.v1.ResponseBody.settings:type_name -> tiktok.im.v1.SettingsResult
-	55, // 22: tiktok.im.v1.ResponseBody.upload_config:type_name -> tiktok.im.v1.UploadConfigs
-	17, // 23: tiktok.im.v1.ChatList.last_messages:type_name -> tiktok.im.v1.MessageBody
-	8,  // 24: tiktok.im.v1.ChatList.conversations:type_name -> tiktok.im.v1.Conversation
-	9,  // 25: tiktok.im.v1.Conversation.members:type_name -> tiktok.im.v1.Members
-	11, // 26: tiktok.im.v1.Conversation.core:type_name -> tiktok.im.v1.Core
-	12, // 27: tiktok.im.v1.Conversation.settings:type_name -> tiktok.im.v1.Settings
-	10, // 28: tiktok.im.v1.Members.entries:type_name -> tiktok.im.v1.Member
-	0,  // 29: tiktok.im.v1.Core.attributes:type_name -> tiktok.im.v1.KV
-	0,  // 30: tiktok.im.v1.Settings.attributes:type_name -> tiktok.im.v1.KV
-	12, // 31: tiktok.im.v1.SettingsResult.settings:type_name -> tiktok.im.v1.Settings
-	8,  // 32: tiktok.im.v1.CreateChatResult.conversation:type_name -> tiktok.im.v1.Conversation
-	1,  // 33: tiktok.im.v1.MessageBody.tags:type_name -> tiktok.im.v1.Tag
-	20, // 34: tiktok.im.v1.MessageBody.reactions:type_name -> tiktok.im.v1.Reaction
-	23, // 35: tiktok.im.v1.MessageBody.reference:type_name -> tiktok.im.v1.Reference
-	26, // 36: tiktok.im.v1.MessageBody.card:type_name -> tiktok.im.v1.Card
-	32, // 37: tiktok.im.v1.MessageBody.file:type_name -> tiktok.im.v1.PrivateFile
-	17, // 38: tiktok.im.v1.MessageList.messages:type_name -> tiktok.im.v1.MessageBody
-	21, // 39: tiktok.im.v1.Reaction.users:type_name -> tiktok.im.v1.ReactionUsers
-	22, // 40: tiktok.im.v1.ReactionUsers.entries:type_name -> tiktok.im.v1.ReactionUser
-	27, // 41: tiktok.im.v1.Card.sticker:type_name -> tiktok.im.v1.Sticker
-	30, // 42: tiktok.im.v1.Card.voice:type_name -> tiktok.im.v1.Voice
-	28, // 43: tiktok.im.v1.Sticker.picture:type_name -> tiktok.im.v1.StickerPicture
-	29, // 44: tiktok.im.v1.Sticker.texts:type_name -> tiktok.im.v1.StickerTexts
-	25, // 45: tiktok.im.v1.StickerPicture.size:type_name -> tiktok.im.v1.Size
-	24, // 46: tiktok.im.v1.StickerTexts.first:type_name -> tiktok.im.v1.Text
-	24, // 47: tiktok.im.v1.StickerTexts.sent:type_name -> tiktok.im.v1.Text
-	24, // 48: tiktok.im.v1.StickerTexts.short:type_name -> tiktok.im.v1.Text
-	31, // 49: tiktok.im.v1.Voice.waveform:type_name -> tiktok.im.v1.Waveform
-	33, // 50: tiktok.im.v1.PrivateFile.versions:type_name -> tiktok.im.v1.FileVersion
-	1,  // 51: tiktok.im.v1.SendRequest.tags:type_name -> tiktok.im.v1.Tag
-	35, // 52: tiktok.im.v1.SendRequest.reference:type_name -> tiktok.im.v1.SendReference
-	36, // 53: tiktok.im.v1.SendRequest.card:type_name -> tiktok.im.v1.SendCard
-	46, // 54: tiktok.im.v1.SendRequest.file:type_name -> tiktok.im.v1.SendFile
-	37, // 55: tiktok.im.v1.SendCard.photo:type_name -> tiktok.im.v1.SendPhoto
-	41, // 56: tiktok.im.v1.SendCard.video:type_name -> tiktok.im.v1.SendVideo
-	38, // 57: tiktok.im.v1.SendPhoto.pictures:type_name -> tiktok.im.v1.SendPhotoPicture
-	29, // 58: tiktok.im.v1.SendPhoto.texts:type_name -> tiktok.im.v1.StickerTexts
-	39, // 59: tiktok.im.v1.SendPhoto.extra:type_name -> tiktok.im.v1.SendPhotoExtra
-	25, // 60: tiktok.im.v1.SendPhotoPicture.size:type_name -> tiktok.im.v1.Size
-	40, // 61: tiktok.im.v1.SendPhotoExtra.entries:type_name -> tiktok.im.v1.SendPhotoExtraEntry
-	0,  // 62: tiktok.im.v1.SendPhotoExtraEntry.properties:type_name -> tiktok.im.v1.KV
-	42, // 63: tiktok.im.v1.SendVideo.file:type_name -> tiktok.im.v1.SendVideoFile
-	44, // 64: tiktok.im.v1.SendVideo.extra:type_name -> tiktok.im.v1.SendVideoExtra
-	43, // 65: tiktok.im.v1.SendVideoFile.poster:type_name -> tiktok.im.v1.VideoPoster
-	25, // 66: tiktok.im.v1.SendVideoFile.size:type_name -> tiktok.im.v1.Size
-	45, // 67: tiktok.im.v1.SendVideoExtra.entries:type_name -> tiktok.im.v1.SendVideoExtraEntry
-	43, // 68: tiktok.im.v1.SendVideoExtraEntry.video:type_name -> tiktok.im.v1.VideoPoster
-	47, // 69: tiktok.im.v1.SendFile.info:type_name -> tiktok.im.v1.FileInfo
-	53, // 70: tiktok.im.v1.ReactionRequest.change:type_name -> tiktok.im.v1.ReactionChange
-	54, // 71: tiktok.im.v1.ReactionChange.edits:type_name -> tiktok.im.v1.ReactionEdit
-	56, // 72: tiktok.im.v1.UploadConfigs.entries:type_name -> tiktok.im.v1.UploadConfig
-	17, // 73: tiktok.im.v1.NewMessage.message:type_name -> tiktok.im.v1.MessageBody
-	1,  // 74: tiktok.im.v1.PropertyNotice.tags:type_name -> tiktok.im.v1.Tag
-	75, // [75:75] is the sub-list for method output_type
-	75, // [75:75] is the sub-list for method input_type
-	75, // [75:75] is the sub-list for extension type_name
-	75, // [75:75] is the sub-list for extension extendee
-	0,  // [0:75] is the sub-list for field type_name
+	19, // 12: tiktok.im.v1.Body.reload:type_name -> tiktok.im.v1.ReloadRequest
+	5,  // 13: tiktok.im.v1.Response.body:type_name -> tiktok.im.v1.ResponseBody
+	50, // 14: tiktok.im.v1.ResponseBody.send:type_name -> tiktok.im.v1.SendResult
+	7,  // 15: tiktok.im.v1.ResponseBody.chat_list:type_name -> tiktok.im.v1.ChatList
+	21, // 16: tiktok.im.v1.ResponseBody.history:type_name -> tiktok.im.v1.MessageList
+	60, // 17: tiktok.im.v1.ResponseBody.new_message:type_name -> tiktok.im.v1.NewMessage
+	61, // 18: tiktok.im.v1.ResponseBody.seen:type_name -> tiktok.im.v1.SeenNotice
+	62, // 19: tiktok.im.v1.ResponseBody.typing:type_name -> tiktok.im.v1.TypingNotice
+	16, // 20: tiktok.im.v1.ResponseBody.create_chat:type_name -> tiktok.im.v1.CreateChatResult
+	63, // 21: tiktok.im.v1.ResponseBody.property:type_name -> tiktok.im.v1.PropertyNotice
+	14, // 22: tiktok.im.v1.ResponseBody.settings:type_name -> tiktok.im.v1.SettingsResult
+	57, // 23: tiktok.im.v1.ResponseBody.upload_config:type_name -> tiktok.im.v1.UploadConfigs
+	21, // 24: tiktok.im.v1.ResponseBody.reload:type_name -> tiktok.im.v1.MessageList
+	17, // 25: tiktok.im.v1.ChatList.last_messages:type_name -> tiktok.im.v1.MessageBody
+	8,  // 26: tiktok.im.v1.ChatList.conversations:type_name -> tiktok.im.v1.Conversation
+	9,  // 27: tiktok.im.v1.Conversation.members:type_name -> tiktok.im.v1.Members
+	11, // 28: tiktok.im.v1.Conversation.core:type_name -> tiktok.im.v1.Core
+	12, // 29: tiktok.im.v1.Conversation.settings:type_name -> tiktok.im.v1.Settings
+	10, // 30: tiktok.im.v1.Members.entries:type_name -> tiktok.im.v1.Member
+	0,  // 31: tiktok.im.v1.Core.attributes:type_name -> tiktok.im.v1.KV
+	0,  // 32: tiktok.im.v1.Settings.attributes:type_name -> tiktok.im.v1.KV
+	12, // 33: tiktok.im.v1.SettingsResult.settings:type_name -> tiktok.im.v1.Settings
+	8,  // 34: tiktok.im.v1.CreateChatResult.conversation:type_name -> tiktok.im.v1.Conversation
+	1,  // 35: tiktok.im.v1.MessageBody.tags:type_name -> tiktok.im.v1.Tag
+	22, // 36: tiktok.im.v1.MessageBody.reactions:type_name -> tiktok.im.v1.Reaction
+	25, // 37: tiktok.im.v1.MessageBody.reference:type_name -> tiktok.im.v1.Reference
+	28, // 38: tiktok.im.v1.MessageBody.card:type_name -> tiktok.im.v1.Card
+	34, // 39: tiktok.im.v1.MessageBody.file:type_name -> tiktok.im.v1.PrivateFile
+	20, // 40: tiktok.im.v1.ReloadRequest.messages:type_name -> tiktok.im.v1.MessagePlace
+	17, // 41: tiktok.im.v1.MessageList.messages:type_name -> tiktok.im.v1.MessageBody
+	23, // 42: tiktok.im.v1.Reaction.users:type_name -> tiktok.im.v1.ReactionUsers
+	24, // 43: tiktok.im.v1.ReactionUsers.entries:type_name -> tiktok.im.v1.ReactionUser
+	29, // 44: tiktok.im.v1.Card.sticker:type_name -> tiktok.im.v1.Sticker
+	32, // 45: tiktok.im.v1.Card.voice:type_name -> tiktok.im.v1.Voice
+	30, // 46: tiktok.im.v1.Sticker.picture:type_name -> tiktok.im.v1.StickerPicture
+	31, // 47: tiktok.im.v1.Sticker.texts:type_name -> tiktok.im.v1.StickerTexts
+	27, // 48: tiktok.im.v1.StickerPicture.size:type_name -> tiktok.im.v1.Size
+	26, // 49: tiktok.im.v1.StickerTexts.first:type_name -> tiktok.im.v1.Text
+	26, // 50: tiktok.im.v1.StickerTexts.sent:type_name -> tiktok.im.v1.Text
+	26, // 51: tiktok.im.v1.StickerTexts.short:type_name -> tiktok.im.v1.Text
+	33, // 52: tiktok.im.v1.Voice.waveform:type_name -> tiktok.im.v1.Waveform
+	35, // 53: tiktok.im.v1.PrivateFile.versions:type_name -> tiktok.im.v1.FileVersion
+	1,  // 54: tiktok.im.v1.SendRequest.tags:type_name -> tiktok.im.v1.Tag
+	37, // 55: tiktok.im.v1.SendRequest.reference:type_name -> tiktok.im.v1.SendReference
+	38, // 56: tiktok.im.v1.SendRequest.card:type_name -> tiktok.im.v1.SendCard
+	48, // 57: tiktok.im.v1.SendRequest.file:type_name -> tiktok.im.v1.SendFile
+	39, // 58: tiktok.im.v1.SendCard.photo:type_name -> tiktok.im.v1.SendPhoto
+	43, // 59: tiktok.im.v1.SendCard.video:type_name -> tiktok.im.v1.SendVideo
+	40, // 60: tiktok.im.v1.SendPhoto.pictures:type_name -> tiktok.im.v1.SendPhotoPicture
+	31, // 61: tiktok.im.v1.SendPhoto.texts:type_name -> tiktok.im.v1.StickerTexts
+	41, // 62: tiktok.im.v1.SendPhoto.extra:type_name -> tiktok.im.v1.SendPhotoExtra
+	27, // 63: tiktok.im.v1.SendPhotoPicture.size:type_name -> tiktok.im.v1.Size
+	42, // 64: tiktok.im.v1.SendPhotoExtra.entries:type_name -> tiktok.im.v1.SendPhotoExtraEntry
+	0,  // 65: tiktok.im.v1.SendPhotoExtraEntry.properties:type_name -> tiktok.im.v1.KV
+	44, // 66: tiktok.im.v1.SendVideo.file:type_name -> tiktok.im.v1.SendVideoFile
+	46, // 67: tiktok.im.v1.SendVideo.extra:type_name -> tiktok.im.v1.SendVideoExtra
+	45, // 68: tiktok.im.v1.SendVideoFile.poster:type_name -> tiktok.im.v1.VideoPoster
+	27, // 69: tiktok.im.v1.SendVideoFile.size:type_name -> tiktok.im.v1.Size
+	47, // 70: tiktok.im.v1.SendVideoExtra.entries:type_name -> tiktok.im.v1.SendVideoExtraEntry
+	45, // 71: tiktok.im.v1.SendVideoExtraEntry.video:type_name -> tiktok.im.v1.VideoPoster
+	49, // 72: tiktok.im.v1.SendFile.info:type_name -> tiktok.im.v1.FileInfo
+	55, // 73: tiktok.im.v1.ReactionRequest.change:type_name -> tiktok.im.v1.ReactionChange
+	56, // 74: tiktok.im.v1.ReactionChange.edits:type_name -> tiktok.im.v1.ReactionEdit
+	58, // 75: tiktok.im.v1.UploadConfigs.entries:type_name -> tiktok.im.v1.UploadConfig
+	17, // 76: tiktok.im.v1.NewMessage.message:type_name -> tiktok.im.v1.MessageBody
+	1,  // 77: tiktok.im.v1.PropertyNotice.tags:type_name -> tiktok.im.v1.Tag
+	78, // [78:78] is the sub-list for method output_type
+	78, // [78:78] is the sub-list for method input_type
+	78, // [78:78] is the sub-list for extension type_name
+	78, // [78:78] is the sub-list for extension extendee
+	0,  // [0:78] is the sub-list for field type_name
 }
 
 func init() { file_tiktok_im_v1_im_proto_init() }
@@ -4803,7 +4956,7 @@ func file_tiktok_im_v1_im_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tiktok_im_v1_im_proto_rawDesc), len(file_tiktok_im_v1_im_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   62,
+			NumMessages:   64,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
