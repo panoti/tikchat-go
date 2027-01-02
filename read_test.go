@@ -309,7 +309,7 @@ func TestReload(t *testing.T) {
 	}).String())
 
 	list = list[:1]
-	if _, err := c.Reload(t.Context(), groupChat, old); err == nil {
+	if _, err := c.Reload(t.Context(), groupChat, old); !errors.Is(err, ErrNoMessage) {
 		t.Error("another message was taken for the one asked for")
 	}
 	if _, err := c.Reload(t.Context(), groupChat, Message{ID: old.ID}); err == nil || len(f.to(path)) != 2 {

@@ -35,7 +35,7 @@ func (c *Client) History(ctx context.Context, chat Chat, cursor uint64) (Page, e
 }
 
 // Reload reads one message again, for a new address of its file: [Client.Listen] brings photos without one, and addresses expire.
-// It needs the ID and the Index of the message.
+// It needs the ID and the Index of the message, and returns [ErrNoMessage] if TikTok doesn't have it.
 func (c *Client) Reload(ctx context.Context, chat Chat, message Message) (Message, error) {
 	p, err := c.page(ctx)
 	if err != nil {
@@ -60,7 +60,7 @@ func (c *Client) Reload(ctx context.Context, chat Chat, message Message) (Messag
 			return *m, nil
 		}
 	}
-	return Message{}, errors.New("reload: TikTok doesn't have the message any more")
+	return Message{}, ErrNoMessage
 }
 
 func pageFrom(list *pb.MessageList, cursor uint64, self string) Page {

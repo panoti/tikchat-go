@@ -12,6 +12,8 @@ var (
 	// ErrSendUnknown means that a message was sent but the answer got lost. It may have arrived: do not send it again
 	// without looking.
 	ErrSendUnknown = errors.New("it is not known whether TikTok got the message")
+	// ErrNoMessage means that TikTok doesn't have the message: it was deleted, or it is so new that it is not there yet.
+	ErrNoMessage = errors.New("TikTok doesn't have the message")
 )
 
 type (
